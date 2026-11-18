@@ -308,8 +308,11 @@ function makeNet(room, role, onMsg, cfg, onReady) {
   return { mode: 'local', status: 'SUBSCRIBED', send: m => bc.postMessage({ dir: role === 'host' ? 'd' : 'u', m }) };
 }
 function savedCfg() {
+  // 진행자가 자기 Supabase 정보를 넣었으면 그걸 먼저 쓴다 (내 서버로 쓰기). 없으면 파일에 들어 있는 공용 연결.
+  let own = {}; try { own = JSON.parse(localStorage.getItem('wg-cfg') || '{}'); } catch (e) {}
+  if (own.url && own.key) return { url: own.url, key: own.key, own: true };
   if (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY) return { url: CONFIG.SUPABASE_URL, key: CONFIG.SUPABASE_KEY, baked: true };
-  try { return JSON.parse(localStorage.getItem('wg-cfg') || '{}'); } catch (e) { return {}; }
+  return {};
 }
 
 /* ---------- 효과: 꽃가루 ---------- */
@@ -368,13 +371,13 @@ function renderSetup() {
       </div>
       <div class="card full">
         <h2>실시간 연결</h2>
-        ${cfg.baked ? `<span class="conn on">연결 정보가 들어 있어요. 폰으로 바로 참가할 수 있어요</span>` : `
-        <span class="conn ${cfg.url ? 'on' : 'off'}">${cfg.url ? 'Supabase 연결 정보 저장됨' : '연결 정보가 없어요. 지금은 이 PC 안에서만 테스트돼요'}</span>
-        <details ${cfg.url ? '' : 'open'}><summary>Supabase 연결 정보 넣기</summary>
-          <label>Project URL</label><input id="c-url" placeholder="https://xxxx.supabase.co" value="${esc(cfg.url || '')}">
-          <label>anon public key</label><input id="c-key" placeholder="eyJ..." value="${esc(cfg.key || '')}">
-          <p class="hint">Supabase 무료 프로젝트의 Settings → API 화면에 있어요. 공개용 키라서 링크에 들어가도 괜찮아요.</p>
-        </details>`}
+        <span class="conn ${cfg.url ? 'on' : 'off'}">${cfg.own ? '내 서버(Supabase)로 연결해요' : cfg.baked ? '공용 서버에 연결돼 있어요. 폰으로 바로 참가할 수 있어요' : '연결 정보가 없어요. 지금은 이 PC 안에서만 테스트돼요'}</span>
+        <details ${cfg.url ? '' : 'open'}><summary>${CONFIG.SUPABASE_URL ? '내 서버로 쓰기 (선택 · 큰 행사라면 추천)' : 'Supabase 연결 정보 넣기'}</summary>
+          ${CONFIG.SUPABASE_URL ? '<p class="hint">공용 서버는 여러 행사가 같이 써서, 같은 시간에 큰 행사가 몰리면 느려질 수 있어요. 무료 Supabase를 하나 만들어 넣으면 우리 행사만 써요. 비워 두면 공용 서버로 돌아가요.</p>' : ''}
+          <label>Project URL</label><input id="c-url" placeholder="https://xxxx.supabase.co" value="${esc(cfg.own || !cfg.baked ? cfg.url || '' : '')}">
+          <label>Publishable key (또는 anon key)</label><input id="c-key" placeholder="sb_publishable_..." value="${esc(cfg.own || !cfg.baked ? cfg.key || '' : '')}">
+          <p class="hint">만드는 법: ① supabase.com 무료 가입 → New project ② 프로젝트 화면의 Connect 또는 Project Settings → API Keys에서 Project URL과 Publishable key 복사 ③ 여기에 붙여 넣고 방 열기. 공개용 키라서 링크에 들어가도 괜찮아요. secret key는 넣지 마세요.</p>
+        </details>
       </div>
     </div>
     <div class="cta">
@@ -403,6 +406,7 @@ function readSetup() {
   localStorage.setItem('wg-setup', JSON.stringify(s));
   if ($('#c-url')) {
     const url = $('#c-url').value.trim().replace(/\/$/, ''), key = $('#c-key').value.trim();
+    if (/^sb_secret_|service_role/.test(key)) { alert('secret key는 넣으면 안 돼요. Publishable key를 넣어 주세요.'); $('#c-key').value = ''; localStorage.setItem('wg-cfg', '{}'); return s; }
     localStorage.setItem('wg-cfg', JSON.stringify(url && key ? { url, key } : {}));
   }
   return s;
@@ -711,7 +715,7 @@ function hostLive() {
 const ME = { room: P.get('r'), ev: P.get('e') || '워크샵 게임', teams: (P.get('t') || '1팀~2팀').split('~'), id: null, name: '', team: -1, k: -1, v: -1, st: null, loc: {}, picks: {} };
 const LS = () => 'wg-me-' + ME.room;
 function playerInit() {
-  const cfg = (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY) ? { url: CONFIG.SUPABASE_URL, key: CONFIG.SUPABASE_KEY } : { url: P.get('u'), key: P.get('k') };
+  const cfg = (P.get('u') && P.get('k')) ? { url: P.get('u'), key: P.get('k') } : (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_KEY) ? { url: CONFIG.SUPABASE_URL, key: CONFIG.SUPABASE_KEY } : {};
   let saved = null; try { saved = JSON.parse(localStorage.getItem(LS()) || 'null'); } catch (e) {}
   if (saved) Object.assign(ME, saved);
   ME.net = makeNet(ME.room, 'player', pOnMsg, cfg, () => { ME.ready = true; if (ME.id) pJoin(); pRender(); });
