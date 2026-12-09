@@ -48,6 +48,24 @@ section.rc{background:var(--card);border:1.5px solid var(--line);border-radius:1
 .code.txt{background:#fff;color:var(--ink);border:1.5px solid var(--line);font-family:inherit;font-size:15px;word-break:keep-all}
 .cp{position:absolute;right:8px;top:8px;border:none;border-radius:8px;background:var(--o);color:#fff;font:inherit;font-size:12px;font-weight:800;padding:5px 10px;cursor:pointer}
 .code{padding-right:64px}
+.sheets{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.sheet{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px;overflow-x:auto}
+.sheet > b{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
+.sheet table{border-collapse:collapse;width:100%;font-size:13px}
+.sheet th,.sheet td{border:1px solid #E8E1D5;padding:4px 6px;text-align:left;white-space:nowrap}
+.sheet th{background:#F3EEE5;color:var(--g);font-size:11px;font-weight:700}
+.sheet td.rn{background:#F3EEE5;color:var(--g);font-size:11px;text-align:center;width:22px}
+.sheet td.hd{font-weight:800}
+.sheet td.fx{background:var(--o3);color:#B4470C;font-weight:800}
+.sheet p{font-size:12.5px;color:#5F5A51;line-height:1.5;margin-top:6px}
+.explain{background:#F7F2EA;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14px;line-height:1.6}
+.explain p{margin-top:4px}
+.explain code{background:#fff;border-radius:6px;padding:1px 5px;font-size:13px}
+.tips{list-style:none;margin-top:4px}
+.tips li{padding:8px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.55}
+.tips li:first-child{border-top:none}
+.tips li b{display:block;font-size:14px}
+@media (max-width:640px){.sheets{grid-template-columns:1fr}}
 .warn{background:#FFF4E5;border:1.5px solid #F5C58A;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;margin-top:12px}
 .warn b{color:#B4470C}
 .human{background:#EEE9E0;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;margin-top:12px}
@@ -134,13 +152,47 @@ function dl(name, text, type){ const a = document.createElement('a'); a.download
 // ───────── 레시피 8개 ─────────
 const R = [
 { id:'leave', t:'근태 · 연차 집계', g:'r', s:'근태 기록에서 사람별 연차 사용·잔여를 수식으로',
-  why:'매달 근태 기록을 보며 사람별로 세는 일. 기록이 표로 쌓이니 수식 한 번이면 끝나요.',
-  f:['근태 기록 표 (이름 · 날짜 · 구분)','사람별 연차·반차·병가 개수와 잔여','월말에 잔여가 마이너스인 사람만 확인'],
-  steps:()=>[`근태 기록 시트 이름을 <b>근태</b>로 바꿔요. 열은 이름 · 날짜 · 구분(연차/오전반차/병가 등).`,
-    `새 시트 <b>집계</b>를 만들고 A열에 이름, B열에 부여 일수를 적어요.`,
-    `아래 <b>바로 해 보기</b>에 내 표 머리글을 붙이면, 내 열 이름에 맞춘 수식이 나와요. C2에 붙이고 아래로 끌어요.`,
-    E(`D2에 <code>=B2-C2</code> (잔여). 이번 달만 세려면 수식에 날짜 조건을 더한 버전을 써요.`,`D2에 <code>=B2-C2</code> (잔여). 구글 시트도 같은 수식이 그대로 돼요.`)],
-  human:'잔여가 마이너스이거나 병가가 많은 사람만 확인해요.', try:'leave' },
+  why:'매달 근태 기록을 넘기며 사람마다 연차를 손으로 세던 일이에요. 기록이 표로 쌓여 있으니 시트 하나와 수식 두 개만 있으면 돼요.',
+  f:['근태 기록 시트 (이름, 날짜, 구분)','사람별로 쓴 연차와 남은 연차','잔여가 마이너스인 사람만 확인'],
+  ex:()=>`<h3><i>0</i>다 만들면 이렇게 생겨요</h3>
+    <div class="sheets">
+      <div class="sheet"><b>근태 시트 · 지금 쓰는 기록 그대로</b>
+        <table><tr><th></th><th>A</th><th>B</th><th>C</th></tr>
+        <tr><td class="rn">1</td><td class="hd">이름</td><td class="hd">날짜</td><td class="hd">구분</td></tr>
+        <tr><td class="rn">2</td><td>김하늘</td><td>2026-11-03</td><td>연차</td></tr>
+        <tr><td class="rn">3</td><td>김하늘</td><td>2026-11-04</td><td>오전반차</td></tr>
+        <tr><td class="rn">4</td><td>이도윤</td><td>2026-11-05</td><td>병가</td></tr></table>
+        <p>쉬는 날 하나가 한 줄이에요.<br>이틀 쉬었으면 두 줄로 적혀 있어야 해요.</p></div>
+      <div class="sheet"><b>집계 시트 · 새로 만드는 시트</b>
+        <table><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>
+        <tr><td class="rn">1</td><td class="hd">이름</td><td class="hd">부여</td><td class="hd">사용</td><td class="hd">잔여</td></tr>
+        <tr><td class="rn">2</td><td>김하늘</td><td>15</td><td class="fx">1.5</td><td class="fx">13.5</td></tr>
+        <tr><td class="rn">3</td><td>이도윤</td><td>11</td><td class="fx">0</td><td class="fx">11</td></tr></table>
+        <p>A와 B는 직접 적어요.<br>주황 칸은 수식이 알아서 채워요.</p></div>
+    </div>`,
+  steps:()=>[
+    `근태 기록이 있는 시트의 탭 이름을 <b>근태</b>로 바꿔요.<br>화면 아래 탭을 ${E('더블클릭','오른쪽 클릭하고 [이름 바꾸기]')}하면 돼요.`,
+    `${E('아래 탭 옆 <b>+</b>','왼쪽 아래 <b>+</b>')}를 눌러 새 시트를 만들고, 이름을 <b>집계</b>로 바꿔요.<br>1행에 <b>이름, 부여, 사용, 잔여</b>를 A1부터 D1까지 적어요.`,
+    E(`A열에 직원 이름을 한 번씩 적어요.<br>근태 시트 A열을 통째로 복사해 붙이고 [데이터] → [중복된 항목 제거]를 누르면 빨라요.`,
+      `A열에 직원 이름을 한 번씩 적어요.<br>A2에 <code>=UNIQUE(근태!A2:A)</code>를 넣으면 근태 시트의 이름이 하나씩 알아서 들어와요.`),
+    `B열에는 사람마다 <b>올해 받은 연차 일수</b>를 적어요.<br>인사 시스템이나 연차 대장에 있는 숫자를 그대로 옮기면 돼요.`,
+    `C2에 <b>사용</b> 수식을 붙여요.<br>아래 <b>바로 해 보기</b>에 내 근태 표를 붙이면, 내 열 순서에 맞춘 수식이 나와요.<br>C2 칸 오른쪽 아래 작은 네모를 끝까지 끌어 내리면 모든 사람 칸이 채워져요.`,
+    `D2에 <code>=B2-C2</code>를 넣고 똑같이 끌어 내려요. 이게 남은 연차예요.`,
+    E(`마이너스를 빨갛게 보이게 해요.<br>D열을 고르고 [홈] → [조건부 서식] → [셀 강조 규칙] → [보다 작음]에서 0을 넣으면 돼요.`,
+      `마이너스를 빨갛게 보이게 해요.<br>D열을 고르고 [서식] → [조건부 서식]에서 조건을 [미만], 값을 0으로 두고 빨간색을 고르면 돼요.`),
+    `다음 달부터는 근태 시트에 기록만 이어 붙여요.<br>집계 숫자는 저절로 바뀌어요. 새로 들어온 사람만 집계 A열에 이름을 더해 주면 돼요.`],
+  after:()=>`<div class="explain"><b>수식이 하는 일</b>
+      <p><code>COUNTIFS(근태!A:A,A2,근태!C:C,"*연차*")</code><br>근태 시트에서 이름이 A2와 같고, 구분에 '연차'라는 글자가 들어간 줄을 세요.</p>
+      <p><code>+COUNTIFS(…,"*반차*")*0.5</code><br>'반차'가 들어간 줄은 반나절이라 0.5개로 세서 더해요.<br>그래서 오전반차, 오후반차 모두 0.5일로 들어가요.</p>
+      <p>병가나 출장처럼 다른 글자는 세지 않아요.<br>회사에서 병가도 연차에서 빼면 수식 끝에 <code>+COUNTIFS(근태!A:A,A2,근태!C:C,"*병가*")</code>를 더하면 돼요.</p></div>
+    <h3><i>!</i>자주 막히는 곳</h3>
+    <ul class="tips">
+      <li><b>사용이 전부 0으로 나와요</b>구분 칸에 '연차' 대신 '휴가'나 '월차'처럼 다른 말을 쓰고 있을 수 있어요.<br>수식 속 "*연차*"를 회사에서 쓰는 말로 바꿔 주세요.</li>
+      <li><b>사용이 너무 크게 나와요</b>지난해 기록까지 같이 세고 있을 거예요.<br>바로 해 보기에서 기간을 올해로 고르면 올해 것만 세는 수식이 나와요.</li>
+      <li><b>같은 사람이 두 줄로 나와요</b>이름 뒤에 띄어쓰기가 붙은 기록이 있어요.<br>근태 시트에서 그 이름을 찾아 띄어쓰기를 지워 주세요.</li>
+      <li><b>월별 수식만 0이 나와요</b>날짜가 글자로 들어가 있어서 그래요.<br>날짜 칸이 왼쪽으로 붙어 있으면 글자예요. 날짜 형식으로 다시 바꿔 주세요.</li>
+    </ul>`,
+  human:'월말에 잔여가 마이너스인 사람과 병가가 많은 사람만 한 번 더 확인해요.', try:'leave' },
 { id:'welcome', t:'입사자 안내 메일', g:'r', s:'명단 엑셀 + 양식 하나로 사람마다 다른 메일',
   why:'입사자마다 이름·날짜·장소만 바꿔 같은 메일을 보내는 일. 편지 병합이 정확히 이 일을 해요.',
   f:['입사자 명단 (이름 · 이메일 · 입사일 · 부서 · 장소)','사람마다 채워진 안내 메일','첫 통만 미리 보고 보내기'],
@@ -187,48 +239,54 @@ const R = [
 // ───────── 바로 해 보기 ─────────
 const TRY = {
 leave: {
-  html:()=>`<p class="h">엑셀에서 근태 기록을 머리글까지 복사해 붙이세요. (예시 넣기로 먼저 시험해 볼 수 있어요)</p>
+  html:()=>`<p class="h">엑셀이나 구글 시트에서 근태 기록을 머리글까지 드래그해 복사하고, 아래 칸에 붙여 넣어요.<br>처음이면 <b>예시 넣기</b>부터 눌러 보세요.</p>
     <textarea id="lv_in" placeholder="이름	날짜	구분"></textarea>
-    <label class="f">사람별 부여 일수 (이름, 일수) · 비우면 15일</label><textarea id="lv_gr" class="plain" style="min-height:70px" placeholder="김하늘	15"></textarea>
-    <div class="grid2"><div><label class="f">기간</label><select id="lv_m"></select></div><div><label class="f">근태 시트 이름</label><input type="text" id="lv_sh" value="근태"></div></div>
+    <label class="f">사람별 올해 받은 연차 일수 (이름 옆에 일수, 비워 두면 15일로 봐요)</label><textarea id="lv_gr" class="plain" style="min-height:70px" placeholder="김하늘	15"></textarea>
+    <div class="grid2"><div><label class="f">셀 기간</label><select id="lv_m"></select></div><div><label class="f">근태 기록이 있는 시트 탭 이름</label><input type="text" id="lv_sh" value="근태"></div></div>
     <div class="row"><button class="btn gh" id="lv_ex">예시 넣기</button><button class="btn o" id="lv_go">집계하기</button></div><div class="out" id="lv_out"></div>`,
   init(){
     const run = () => {
       const {head, rows} = parseTable($('lv_in').value); const out = $('lv_out');
-      if (!rows.length){ out.innerHTML = '<p class="ng">표를 붙여 주세요.</p>'; return; }
+      if (!rows.length){ out.innerHTML = '<p class="ng">근태 표를 붙여 주세요.</p>'; return; }
       const fi = (re, d) => { const i = head.findIndex(h => re.test(h)); return i >= 0 ? i : d; };
       const ci = fi(/이름|성명|직원/, 0), di = fi(/날짜|일자|일시/, 1), ti = fi(/구분|종류|유형|휴가/, 2);
-      const months = [...new Set(rows.map(r => pdate(r[di])).filter(Boolean).map(d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`))].sort();
+      const ds = rows.map(r => pdate(r[di])).filter(Boolean);
+      const years = [...new Set(ds.map(d => String(d.getFullYear())))].sort().reverse();
+      const months = [...new Set(ds.map(d => fmt(d).slice(0, 7)))].sort().reverse();
       const sel = $('lv_m'), cur = sel.value;
-      sel.innerHTML = '<option value="">전체 기간</option>' + months.map(m => `<option ${m === cur ? 'selected' : ''}>${m}</option>`).join('');
-      const M = sel.value;
+      sel.innerHTML = '<option value="">전체 기간</option>' + years.map(y => `<option value="${y}" ${y === cur ? 'selected' : ''}>${y}년 전체</option>`).join('') + months.map(m => `<option value="${m}" ${m === cur ? 'selected' : ''}>${m.replace('-', '년 ')}월만</option>`).join('');
+      const M = sel.value, isMonth = M.length === 7;
       const grant = {}; parseTable('x\ty\n' + $('lv_gr').value).rows.forEach(r => { if (r[0]) grant[r[0]] = +r[1] || 15; });
       const P = {}; let skip = 0;
       rows.forEach(r => { const nm = r[ci]; if (!nm) return; const d = pdate(r[di]); const tp = r[ti] || '';
-        if (M && (!d || fmt(d).slice(0, 7) !== M)) return;
+        if (M && (!d || !fmt(d).startsWith(M))) return;
         P[nm] = P[nm] || {a: 0, h: 0, s: 0, o: 0};
         if (/반차/.test(tp)) P[nm].h++; else if (/연차/.test(tp)) P[nm].a++; else if (/병가/.test(tp)) P[nm].s++; else { P[nm].o++; skip++; } });
       Object.keys(grant).forEach(n => P[n] = P[n] || {a: 0, h: 0, s: 0, o: 0});
       const names = Object.keys(P);
-      const tr = names.map(n => { const p = P[n], used = p.a + p.h * .5, g = grant[n] ?? 15, left = g - used;
-        return `<tr class="${left < 0 ? 'bad' : ''}"><td>${esc(n)}</td><td class="n">${p.a}</td><td class="n">${p.h}</td><td class="n">${p.s}</td><td class="n">${used}</td><td class="n">${M ? '-' : g}</td><td class="n ${left < 0 ? 'ng' : ''}">${M ? '-' : left}</td></tr>`; }).join('');
+      const tr = names.map(n => { const p = P[n], used = p.a + p.h * .5, g = grant[n] ?? 15, left = g - used, bad = !isMonth && left < 0;
+        return `<tr class="${bad ? 'bad' : ''}"><td>${esc(n)}</td><td class="n">${p.a}</td><td class="n">${p.h}</td><td class="n">${p.s}</td><td class="n">${used}</td><td class="n">${isMonth ? '-' : g}</td><td class="n ${bad ? 'ng' : ''}">${isMonth ? '-' : left}</td></tr>`; }).join('');
       const sh = $('lv_sh').value.trim() || '근태', S = /[^가-힣A-Za-z0-9_]/.test(sh) ? `'${sh}'` : sh;
       const N = `${S}!$${colL(ci)}:$${colL(ci)}`, T = `${S}!$${colL(ti)}:$${colL(ti)}`, D = `${S}!$${colL(di)}:$${colL(di)}`;
-      const f1 = `=COUNTIFS(${N},A2,${T},"*연차*")+COUNTIFS(${N},A2,${T},"*반차*")*0.5`;
-      const [yy, mm] = (M || '2026-11').split('-').map(Number);
-      const rng = `,${D},">="&DATE(${yy},${mm},1),${D},"<"&DATE(${yy},${mm + 1},1)`;
-      const f2 = `=COUNTIFS(${N},A2,${T},"*연차*"${rng})+COUNTIFS(${N},A2,${T},"*반차*"${rng})*0.5`;
+      const mk = rng => `=COUNTIFS(${N},A2,${T},"*연차*"${rng})+COUNTIFS(${N},A2,${T},"*반차*"${rng})*0.5`;
+      const between = (y1, m1, y2, m2) => `,${D},">="&DATE(${y1},${m1},1),${D},"<"&DATE(${y2},${m2},1)`;
+      let f2label, f2;
+      if (isMonth){ const [yy, mm] = M.split('-').map(Number); f2label = `${yy}년 ${mm}월만 셀 때`; f2 = mk(mm === 12 ? between(yy, 12, yy + 1, 1) : between(yy, mm, yy, mm + 1)); }
+      else { const yy = +(M || years[0] || new Date().getFullYear()); f2label = `${yy}년 것만 셀 때 (지난해 기록이 섞여 있으면 이걸 쓰세요)`; f2 = mk(between(yy, 1, yy + 1, 1)); }
       out.innerHTML = `<table class="t"><tr><th>이름</th><th>연차</th><th>반차</th><th>병가</th><th>사용</th><th>부여</th><th>잔여</th></tr>${tr}</table>
-        ${skip ? `<p class="h" style="margin-top:6px">연차·반차·병가가 아닌 기록 ${skip}건은 세지 않았어요 (출장·외근 등).</p>` : ''}
-        <h3 style="margin-top:16px"><i>✓</i>내 표에 맞춘 수식 (집계 시트 C2에 붙이기)</h3>
-        <p class="h">머리글 '${esc(head[ci])}'=${colL(ci)}열, '${esc(head[di])}'=${colL(di)}열, '${esc(head[ti])}'=${colL(ti)}열로 읽었어요.</p>
-        ${code(f1)}<p class="h" style="margin-top:8px">${yy}년 ${mm}월만 셀 때</p>${code(f2.replace(`DATE(${yy},13,1)`, `DATE(${yy + 1},1,1)`))}
+        <p class="h" style="margin-top:6px">사용은 연차 개수에 반차 개수의 절반을 더한 값이에요. 병가는 따로 보여 주기만 하고 사용에는 넣지 않았어요.</p>
+        ${isMonth ? '<p class="h">한 달만 고르면 부여와 잔여는 비워 둬요. 잔여는 연 단위로 봐야 맞아요.</p>' : ''}
+        ${skip ? `<p class="h">연차, 반차, 병가가 아닌 기록 ${skip}건은 세지 않았어요. 출장이나 외근 같은 기록이에요.</p>` : ''}
+        <h3 style="margin-top:16px"><i>✓</i>내 표에 맞춘 사용 수식 (집계 시트 C2에 붙이기)</h3>
+        <p class="h">내 표에서 '${esc(head[ci])}'는 ${colL(ci)}열, '${esc(head[di])}'는 ${colL(di)}열, '${esc(head[ti])}'는 ${colL(ti)}열로 읽었어요.<br>집계 시트 A2에 이름이 있다고 보고 만든 수식이에요.</p>
+        <p class="h" style="margin-top:8px">${f2label}</p>${code(f2)}
+        <p class="h" style="margin-top:8px">기간 상관없이 전부 셀 때</p>${code(mk(''))}
         <div class="row"><button class="btn gh" id="lv_csv">결과 CSV 저장</button></div>`;
-      $('lv_csv').onclick = () => dl('연차집계.csv', ['이름,연차,반차,병가,사용,부여,잔여', ...names.map(n => { const p = P[n], u = p.a + p.h * .5, g = grant[n] ?? 15; return [n, p.a, p.h, p.s, u, g, g - u].join(','); })].join('\r\n'), 'text/csv');
+      $('lv_csv').onclick = () => dl('연차집계.csv', ['이름,연차,반차,병가,사용,부여,잔여', ...names.map(n => { const p = P[n], u = p.a + p.h * .5, g = grant[n] ?? 15; return [n, p.a, p.h, p.s, u, isMonth ? '' : g, isMonth ? '' : g - u].join(','); })].join('\r\n'), 'text/csv');
     };
     $('lv_ex').onclick = () => {
-      $('lv_in').value = ['이름\t날짜\t구분','김하늘\t2026-10-08\t연차','김하늘\t2026-11-03\t연차','김하늘\t2026-11-04\t오전반차','이도윤\t2026-11-05\t병가','이도윤\t2026-11-12\t연차','박서연\t2026-10-20\t연차','박서연\t2026-10-21\t연차','박서연\t2026-11-10\t오후반차','최민준\t2026-11-07\t출장','최민준\t2026-11-14\t연차'].join('\n');
-      $('lv_gr').value = '김하늘\t15\n이도윤\t11\n박서연\t2\n최민준\t15'; $('lv_m').innerHTML = ''; run(); };
+      $('lv_in').value = ['이름\t날짜\t구분','김하늘\t2025-12-22\t연차','김하늘\t2026-10-08\t연차','김하늘\t2026-11-03\t연차','김하늘\t2026-11-04\t오전반차','이도윤\t2026-11-05\t병가','이도윤\t2026-11-12\t연차','박서연\t2026-10-20\t연차','박서연\t2026-10-21\t연차','박서연\t2026-11-10\t오후반차','최민준\t2026-11-07\t출장','최민준\t2026-11-14\t연차'].join('\n');
+      $('lv_gr').value = '김하늘\t15\n이도윤\t11\n박서연\t2\n최민준\t15'; $('lv_m').innerHTML = ''; run(); $('lv_m').value = '2026'; run(); };
     $('lv_go').onclick = run; $('lv_m').onchange = run;
   }},
 welcome: {
@@ -343,7 +401,8 @@ function renderRC(){
   const r = R.find(x => x.id === cur), st = r.steps();
   $('rc').innerHTML = `<span class="bd ${r.g}">${r.g === 'r' ? '① 규칙으로 자동화' : '② AI 초안 + 사람 확인'}</span><h2>${r.t}</h2><p class="why">${r.why}</p>
     <div class="flow"><div><b>재료</b>${r.f[0]}</div><div><b>결과</b>${r.f[1]}</div><div><b>사람이 할 일</b>${r.f[2]}</div></div>
-    <h3><i>1</i>만드는 순서 · ${ENV === 'ms' ? 'MS 오피스' : '구글'} 기준</h3><ol class="steps">${st.map(s => `<li>${s}</li>`).join('')}</ol>
+    ${r.ex ? r.ex() : ''}<h3><i>1</i>만드는 순서 · ${ENV === 'ms' ? 'MS 오피스' : '구글'} 기준</h3><ol class="steps">${st.map(s => `<li>${s}</li>`).join('')}</ol>
+    ${r.after ? r.after() : ''}
     ${r.warn ? `<div class="warn">${r.warn}</div>` : ''}
     <div class="human"><b>사람이 하는 일 ·</b> ${r.human}</div>
     <div class="try"><b>바로 해 보기</b>${TRY[r.try].html()}</div>`;
