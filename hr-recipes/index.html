@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>자동화 레시피 · 인사 · @soon.pro15</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{--o:#F26A1B;--o2:#F9B88A;--o3:#FFE8D8;--ink:#1B1A17;--g:#8C857A;--line:#E3DCCF;--paper:#F4EFE6;--card:#FFFDF9;--gr:#2E9A63}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:var(--paper);background-image:radial-gradient(rgba(27,26,23,.05) 1.2px,transparent 1.2px);background-size:24px 24px;color:var(--ink);word-break:keep-all;-webkit-text-size-adjust:100%}
+.wrap{max-width:820px;margin:0 auto;padding:20px 14px 80px}
+header small{font-size:13px;font-weight:700;color:var(--g)}
+header h1{font-size:30px;font-weight:900;letter-spacing:-.04em;margin:4px 0 8px}
+header h1 em{font-style:normal;color:var(--o)}
+header p{font-size:15px;line-height:1.55;color:#4F4A42}
+.def{margin-top:12px;background:var(--ink);color:var(--paper);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55}
+.def b{color:var(--o2)}
+.env{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;font-weight:700;flex-wrap:wrap}
+.seg{display:inline-flex;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:none;background:none;border-radius:999px;padding:7px 14px;font:inherit;font-size:14px;font-weight:800;color:var(--g);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.lock{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px}
+.lock i{width:8px;height:8px;border-radius:50%;background:#3BB273}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;font-size:13px;font-weight:700;color:#5F5A51}
+.legend span{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 10px}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.item{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.item.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset}
+.item b{display:block;font-size:17px;font-weight:800;letter-spacing:-.02em;margin:6px 0 4px}
+.item span{font-size:13px;color:#6E685E;line-height:1.45;display:block}
+.bd{display:inline-block;font-size:12px;font-weight:800;border-radius:6px;padding:3px 8px}
+.bd.r{background:var(--o);color:#fff}.bd.a{background:var(--o3);color:#B4470C}.bd.h{background:#E4DED3;color:#6E685E}
+section.rc{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px 16px;margin-top:16px}
+.rc h2{font-size:24px;font-weight:900;letter-spacing:-.03em;margin:8px 0 6px}
+.rc .why{font-size:15px;color:#4F4A42;line-height:1.55}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0}
+.flow div{background:#F7F2EA;border-radius:12px;padding:10px;font-size:13px;line-height:1.45}
+.flow div b{display:block;font-size:12px;color:var(--g);margin-bottom:3px}
+.rc h3{font-size:16px;font-weight:800;margin:18px 0 8px;display:flex;align-items:center;gap:8px}
+.rc h3 i{flex:none;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--paper);font-style:normal;font-size:12px;display:flex;align-items:center;justify-content:center}
+.steps{counter-reset:s;list-style:none}
+.steps li{position:relative;padding:8px 0 8px 30px;font-size:15px;line-height:1.55;border-top:1px solid var(--line)}
+.steps li:first-child{border-top:none}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:9px;width:20px;height:20px;border-radius:6px;background:var(--o3);color:#B4470C;font-size:12px;font-weight:900;text-align:center;line-height:20px}
+.code{position:relative;background:#1F1E1B;color:#F4EFE6;border-radius:12px;padding:14px 14px 14px;margin-top:8px;font-family:"D2Coding",Consolas,monospace;font-size:13.5px;line-height:1.6;white-space:pre-wrap;word-break:break-all}
+.code.txt{background:#fff;color:var(--ink);border:1.5px solid var(--line);font-family:inherit;font-size:15px;word-break:keep-all}
+.cp{position:absolute;right:8px;top:8px;border:none;border-radius:8px;background:var(--o);color:#fff;font:inherit;font-size:12px;font-weight:800;padding:5px 10px;cursor:pointer}
+.code{padding-right:64px}
+.warn{background:#FFF4E5;border:1.5px solid #F5C58A;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;margin-top:12px}
+.warn b{color:#B4470C}
+.human{background:#EEE9E0;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;margin-top:12px}
+.try{margin-top:20px;border:2px solid var(--o);border-radius:16px;padding:16px 14px;background:#fff}
+.try > b{display:inline-block;background:var(--o);color:#fff;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:900;margin-bottom:10px}
+.try p.h{font-size:14px;color:#5F5A51;margin-bottom:8px;line-height:1.5}
+textarea,input[type=text],input[type=date],input[type=time],input[type=number],select{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 11px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
+textarea{min-height:120px;font-family:"D2Coding",Consolas,monospace;font-size:13.5px;line-height:1.5}
+textarea.plain{font-family:inherit;font-size:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+label.f{display:block;font-size:13px;font-weight:700;color:#5F5A51;margin:10px 0 4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btn{border:none;border-radius:10px;padding:10px 14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;background:var(--ink);color:var(--paper)}
+.btn.o{background:var(--o);color:#fff}.btn.gh{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+table.t{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+table.t th{font-size:12px;color:var(--g);font-weight:800}
+table.t td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+table.t tr.bad td{background:#FDECEA}
+.out{margin-top:12px}
+.mail{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin-top:8px;position:relative}
+.mail .to{font-size:12px;color:var(--g);font-weight:700}
+.mail .sub{font-weight:800;margin:4px 0 6px}
+.mail pre{white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.55}
+.mail .ms{color:#C0392B;font-weight:800}
+.mail .acts{display:flex;gap:6px;margin-top:8px}
+.mail .acts a,.mail .acts button{font-size:12px;font-weight:800;border-radius:8px;padding:6px 10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;cursor:pointer;font-family:inherit}
+.ok{color:var(--gr);font-weight:800}.ng{color:#C0392B;font-weight:800}
+.chk{list-style:none}
+.chk li{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px;align-items:flex-start}
+.chk li b{flex:none;width:92px;font-variant-numeric:tabular-nums;color:#B4470C}
+.chk li small{display:block;color:var(--g);font-size:12.5px}
+.cert{border:2px solid var(--ink);padding:28px 24px;margin-top:12px;background:#fff;font-size:15px;line-height:1.9}
+.cert h4{text-align:center;font-size:26px;letter-spacing:.3em;margin-bottom:16px}
+.cert table{width:100%;border-collapse:collapse}.cert td{border:1px solid #999;padding:6px 10px}.cert td:first-child{width:28%;background:#F4F4F4;font-weight:700}
+.cert .foot{text-align:center;margin-top:20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+footer{text-align:center;font-size:13px;color:var(--g);margin-top:22px;line-height:1.6}
+@media (max-width:520px){.list{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}}
+@media print{body *{visibility:hidden}.cert,.cert *{visibility:visible}.cert{position:absolute;left:0;top:0;width:100%;border:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <small>@soon.pro15 · 업무 도구</small>
+  <h1>자동화 레시피 · <em>인사</em></h1>
+  <p>"자동화 해 와"를 들었을 때 바로 쓰는 레시피 8개. 업무를 누르면 만드는 순서, 복사해서 쓰는 수식·양식·지시문, 그리고 <b>바로 해 보기</b>가 나와요.</p>
+  <div class="def"><b>자동화란?</b> 매번 손으로 하던 일을, 정해진 재료가 들어오면 정해진 결과가 나오도록 도구에 맡기는 것. 사람은 시작 버튼과 마지막 확인만.</div>
+  <div class="env">회사에서 쓰는 도구 <span class="seg" id="env"><button data-e="ms" class="on">MS 오피스</button><button data-e="gg">구글</button></span>
+    <span class="lock"><i></i>넣은 자료는 이 화면 안에서만 계산 · 서버 전송 없음</span></div>
+  <div class="legend"><span><span class="bd r">① 규칙</span> 처음 한 번 설정하면 끝</span><span><span class="bd a">② AI 초안</span> AI가 쓰고 사람이 고침</span></div>
+</header>
+<div class="list" id="list"></div>
+<section class="rc" id="rc"></section>
+<footer>레시피의 기한·법 관련 안내는 일반적인 기준이에요. 회사 규정과 최신 기준을 한 번 더 확인해 주세요.<br>@soon.pro15 · 자동화 레시피</footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let ENV = 'ms';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){ const e = $('toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1600); }
+async function copy(t){ try { await navigator.clipboard.writeText(t); } catch(e){ const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); } toast('복사했어요'); }
+const code = (t, txt) => `<div class="code ${txt ? 'txt' : ''}"><button class="cp" data-copy="${esc(t)}">복사</button>${esc(t)}</div>`;
+const E = (ms, gg) => ENV === 'ms' ? ms : gg;
+function parseTable(txt){
+  const lines = txt.replace(/\r/g, '').split('\n').filter(l => l.trim());
+  if (!lines.length) return {head: [], rows: []};
+  const sep = lines[0].includes('\t') ? '\t' : ',';
+  const sp = l => l.split(sep).map(s => s.trim().replace(/^"|"$/g, ''));
+  return {head: sp(lines[0]), rows: lines.slice(1).map(sp)};
+}
+const colL = i => String.fromCharCode(65 + i);
+function pdate(s){ const m = String(s).match(/(\d{4})[-./](\d{1,2})[-./](\d{1,2})/); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; }
+const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const DOW = ['일','월','화','수','목','금','토'];
+const fmtK = d => `${d.getMonth() + 1}/${d.getDate()}(${DOW[d.getDay()]})`;
+function dl(name, text, type){ const a = document.createElement('a'); a.download = name; a.href = URL.createObjectURL(new Blob(['﻿' + text], {type})); document.body.appendChild(a); a.click(); a.remove(); }
+
+// ───────── 레시피 8개 ─────────
+const R = [
+{ id:'leave', t:'근태 · 연차 집계', g:'r', s:'근태 기록에서 사람별 연차 사용·잔여를 수식으로',
+  why:'매달 근태 기록을 보며 사람별로 세는 일. 기록이 표로 쌓이니 수식 한 번이면 끝나요.',
+  f:['근태 기록 표 (이름 · 날짜 · 구분)','사람별 연차·반차·병가 개수와 잔여','월말에 잔여가 마이너스인 사람만 확인'],
+  steps:()=>[`근태 기록 시트 이름을 <b>근태</b>로 바꿔요. 열은 이름 · 날짜 · 구분(연차/오전반차/병가 등).`,
+    `새 시트 <b>집계</b>를 만들고 A열에 이름, B열에 부여 일수를 적어요.`,
+    `아래 <b>바로 해 보기</b>에 내 표 머리글을 붙이면, 내 열 이름에 맞춘 수식이 나와요. C2에 붙이고 아래로 끌어요.`,
+    E(`D2에 <code>=B2-C2</code> (잔여). 이번 달만 세려면 수식에 날짜 조건을 더한 버전을 써요.`,`D2에 <code>=B2-C2</code> (잔여). 구글 시트도 같은 수식이 그대로 돼요.`)],
+  human:'잔여가 마이너스이거나 병가가 많은 사람만 확인해요.', try:'leave' },
+{ id:'welcome', t:'입사자 안내 메일', g:'r', s:'명단 엑셀 + 양식 하나로 사람마다 다른 메일',
+  why:'입사자마다 이름·날짜·장소만 바꿔 같은 메일을 보내는 일. 편지 병합이 정확히 이 일을 해요.',
+  f:['입사자 명단 (이름 · 이메일 · 입사일 · 부서 · 장소)','사람마다 채워진 안내 메일','첫 통만 미리 보고 보내기'],
+  steps:()=>E([`입사자 명단을 엑셀로 정리해요. 첫 줄은 머리글.`,`Word에서 [편지] → [편지 병합 시작] → [전자 메일 메시지].`,`[받는 사람 선택] → [기존 목록 사용] → 명단 엑셀.`,`아래 양식을 붙이고 {이름} 자리에 [병합 필드 삽입]으로 필드를 넣어요.`,`[결과 미리 보기]로 한 통 확인 → [완료 및 병합] → [전자 메일 메시지 보내기] (Outlook 필요).`],
+    [`입사자 명단을 구글 시트로 정리해요. 첫 줄은 머리글.`,`Gmail 새 메일에서 받는 사람 옆 [메일 병합] 사용 (워크스페이스 요금제에 따라 지원 여부가 달라요).`,`안 되면 아래 바로 해 보기에서 사람별 메일을 만들어 [메일 앱으로 열기]로 보내요.`]),
+  human:'처음 한 통을 미리 보고 오타·빈칸을 확인해요.', try:'welcome' },
+{ id:'interview', t:'면접 일정 조율', g:'r', s:'가능 시간 → 면접 슬롯 → 지원자가 직접 고르기',
+  why:'지원자마다 메일을 주고받으며 시간을 맞추는 일. 가능한 시간을 열어 두고 고르게 하면 왕복이 사라져요.',
+  f:['면접관 가능 시간 · 면접 길이','면접 슬롯 목록 · 안내 문구','면접관 시간만 열어 두기'],
+  steps:()=>E([`Microsoft Bookings(회사 M365에 포함된 경우)에서 면접 서비스를 만들고 길이·쉬는 시간을 정해요.`,`면접관 일정에서 가능 시간만 열어요.`,`예약 페이지 링크를 아래 안내 문구에 넣어 지원자에게 보내요.`,`Bookings가 없으면 아래 바로 해 보기로 슬롯을 만들어 문구로 보내요.`],
+    [`구글 캘린더 [만들기] → [예약 일정]에서 면접 길이·가능 시간을 정해요.`,`예약 페이지 링크를 복사해요.`,`아래 안내 문구에 링크를 넣어 지원자에게 보내요. 지원자가 고르면 캘린더에 자동으로 들어가요.`]),
+  human:'면접관 가능 시간을 미리 막아 두고, 겹치는 예약만 확인해요.', try:'interview' },
+{ id:'notice', t:'교육 일정 공지', g:'r', s:'공지 양식 + 예약 발송',
+  why:'교육 때마다 같은 형식의 공지를 쓰는 일. 양식에 빈칸만 채우고 보낼 시간을 예약해 두면 돼요.',
+  f:['교육명 · 일시 · 장소 · 대상 · 준비물','공지문 + 전날 알림','날짜·장소만 바꾸기'],
+  steps:()=>E([`아래 바로 해 보기에서 공지문을 만들어 복사해요.`,`Outlook 새 메일 → [옵션] → [배달 지연]으로 보낼 시간을 정해요.`,`전날 알림도 같은 방법으로 하루 전 오전 9시로 예약해요.`],
+    [`아래 바로 해 보기에서 공지문을 만들어 복사해요.`,`Gmail [보내기] 옆 ▼ → [예약 전송]으로 보낼 시간을 정해요.`,`전날 알림도 같은 방법으로 예약해요.`]),
+  human:'날짜·장소가 맞는지만 확인해요.', try:'notice' },
+{ id:'offboard', t:'퇴사자 체크리스트', g:'r', s:'퇴사일만 넣으면 할 일과 날짜가 자동으로',
+  why:'퇴사자마다 챙길 일이 같고 날짜만 달라요. 퇴사일 기준으로 날짜를 계산하면 빠뜨리지 않아요.',
+  f:['이름 · 퇴사일','날짜가 붙은 할 일 목록','칸 체크'],
+  steps:()=>[`아래 바로 해 보기에 이름과 퇴사일을 넣어요.`,`나온 목록을 복사해 메신저·메일로 관련 부서에 공유하거나, CSV로 저장해 엑셀에서 관리해요.`,
+    E(`엑셀로 직접 만들려면: A열 할 일, B열 며칠 전(-14 등), C열 <code>=퇴사일셀+B2</code>`,`구글 시트로 직접 만들려면: A열 할 일, B열 며칠 전(-14 등), C열 <code>=퇴사일셀+B2</code>`)],
+  human:'칸을 체크하고, 기한이 있는 신고·지급은 회사 규정과 최신 기준을 확인해요.', try:'offboard' },
+{ id:'cert', t:'재직 · 경력증명서 발급', g:'r', s:'신청 정보 → 증명서 양식 자동 채우기',
+  why:'요청이 올 때마다 양식에 이름·부서·기간을 옮겨 적는 일. 신청을 폼으로 받고 양식을 자동으로 채우면 돼요.',
+  f:['이름 · 생년월일 · 부서 · 직위 · 입사일 · 용도','채워진 증명서 (인쇄·PDF)','승인 · 직인'],
+  steps:()=>E([`Microsoft Forms로 신청서를 만들고 응답을 엑셀로 받아요.`,`Word로 증명서 양식을 만들고 [편지 병합]으로 응답 엑셀을 연결해요.`,`[완료 및 병합] → [개별 문서 편집]으로 채워진 증명서를 만들고 PDF로 저장해요.`,`바로 해 보기로 양식이 어떻게 채워지는지 먼저 확인해 볼 수 있어요.`],
+    [`구글 폼으로 신청서를 만들고 응답을 시트로 받아요.`,`구글 문서로 증명서 양식을 만들고 {이름} 같은 자리를 둬요.`,`시트 응답으로 문서를 채우는 부가기능(문서 병합류)을 쓰거나, 바로 해 보기로 한 장씩 만들어 PDF로 저장해요.`]),
+  human:'신청 내용이 인사 기록과 맞는지 확인하고 직인을 찍어요.', try:'cert' },
+{ id:'jobpost', t:'채용 공고 쓰기', g:'a', s:'직무 정보 → AI 초안 → 사람이 다듬기',
+  why:'사이트마다 형식이 달라 완전 자동은 어렵지만, 초안 쓰는 시간은 AI로 크게 줄일 수 있어요.',
+  f:['직무명 · 주요 업무 · 자격 · 근무 조건','공고문 초안','사실 확인 · 사이트에 올리기'],
+  steps:()=>[`아래 바로 해 보기에 직무 정보를 넣으면 AI에 붙일 지시문이 만들어져요.`,`회사에서 쓰는 AI(ChatGPT·Claude·Copilot 등)에 붙여 초안을 받아요.`,`급여·근무지 등 사실을 확인하고, 채용 사이트 양식에 맞게 옮겨요.`],
+  human:'급여·근무 조건 같은 사실과 차별 표현(나이·성별 등)이 없는지 확인해요.', try:'jobpost' },
+{ id:'screen', t:'지원자 서류 정리', g:'a', s:'평가 기준표대로 근거 요약표 (판단은 사람이)',
+  why:'지원서를 하나씩 읽으며 기준별로 메모하는 일. AI가 근거 문장을 찾아 표로 정리하면 읽는 시간이 줄어요.',
+  f:['평가 기준 · 지원서 (개인정보 지운 것)','기준별 근거 요약표','판단 · 합격 여부'],
+  steps:()=>[`<b>먼저 개인정보를 지워요.</b> 이름·연락처·주소·생년월일·사진.`,`아래 바로 해 보기에 평가 기준을 넣으면 지시문이 만들어져요.`,`회사가 승인한 AI에 지시문 + 지원서 내용을 붙여요.`,`요약표는 읽는 순서를 돕는 용도로만 쓰고, 평가는 기준표대로 사람이 해요.`],
+  warn:'<b>⚠️ 개인정보:</b> 지원서는 개인정보예요. 외부 AI 채팅에 그대로 올리지 말고, 회사가 승인한 AI를 쓰거나 식별 정보를 지운 뒤에만 써요. <b>합격·불합격 판단을 AI에 맡기지 않아요.</b>',
+  human:'요약표를 참고만 하고, 평가와 판단은 사람이 해요.', try:'screen' }
+];
+
+// ───────── 바로 해 보기 ─────────
+const TRY = {
+leave: {
+  html:()=>`<p class="h">엑셀에서 근태 기록을 머리글까지 복사해 붙이세요. (예시 넣기로 먼저 시험해 볼 수 있어요)</p>
+    <textarea id="lv_in" placeholder="이름	날짜	구분"></textarea>
+    <label class="f">사람별 부여 일수 (이름, 일수) · 비우면 15일</label><textarea id="lv_gr" class="plain" style="min-height:70px" placeholder="김하늘	15"></textarea>
+    <div class="grid2"><div><label class="f">기간</label><select id="lv_m"></select></div><div><label class="f">근태 시트 이름</label><input type="text" id="lv_sh" value="근태"></div></div>
+    <div class="row"><button class="btn gh" id="lv_ex">예시 넣기</button><button class="btn o" id="lv_go">집계하기</button></div><div class="out" id="lv_out"></div>`,
+  init(){
+    const run = () => {
+      const {head, rows} = parseTable($('lv_in').value); const out = $('lv_out');
+      if (!rows.length){ out.innerHTML = '<p class="ng">표를 붙여 주세요.</p>'; return; }
+      const fi = (re, d) => { const i = head.findIndex(h => re.test(h)); return i >= 0 ? i : d; };
+      const ci = fi(/이름|성명|직원/, 0), di = fi(/날짜|일자|일시/, 1), ti = fi(/구분|종류|유형|휴가/, 2);
+      const months = [...new Set(rows.map(r => pdate(r[di])).filter(Boolean).map(d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`))].sort();
+      const sel = $('lv_m'), cur = sel.value;
+      sel.innerHTML = '<option value="">전체 기간</option>' + months.map(m => `<option ${m === cur ? 'selected' : ''}>${m}</option>`).join('');
+      const M = sel.value;
+      const grant = {}; parseTable('x\ty\n' + $('lv_gr').value).rows.forEach(r => { if (r[0]) grant[r[0]] = +r[1] || 15; });
+      const P = {}; let skip = 0;
+      rows.forEach(r => { const nm = r[ci]; if (!nm) return; const d = pdate(r[di]); const tp = r[ti] || '';
+        if (M && (!d || fmt(d).slice(0, 7) !== M)) return;
+        P[nm] = P[nm] || {a: 0, h: 0, s: 0, o: 0};
+        if (/반차/.test(tp)) P[nm].h++; else if (/연차/.test(tp)) P[nm].a++; else if (/병가/.test(tp)) P[nm].s++; else { P[nm].o++; skip++; } });
+      Object.keys(grant).forEach(n => P[n] = P[n] || {a: 0, h: 0, s: 0, o: 0});
+      const names = Object.keys(P);
+      const tr = names.map(n => { const p = P[n], used = p.a + p.h * .5, g = grant[n] ?? 15, left = g - used;
+        return `<tr class="${left < 0 ? 'bad' : ''}"><td>${esc(n)}</td><td class="n">${p.a}</td><td class="n">${p.h}</td><td class="n">${p.s}</td><td class="n">${used}</td><td class="n">${M ? '-' : g}</td><td class="n ${left < 0 ? 'ng' : ''}">${M ? '-' : left}</td></tr>`; }).join('');
+      const sh = $('lv_sh').value.trim() || '근태', S = /[^가-힣A-Za-z0-9_]/.test(sh) ? `'${sh}'` : sh;
+      const N = `${S}!$${colL(ci)}:$${colL(ci)}`, T = `${S}!$${colL(ti)}:$${colL(ti)}`, D = `${S}!$${colL(di)}:$${colL(di)}`;
+      const f1 = `=COUNTIFS(${N},A2,${T},"*연차*")+COUNTIFS(${N},A2,${T},"*반차*")*0.5`;
+      const [yy, mm] = (M || '2026-11').split('-').map(Number);
+      const rng = `,${D},">="&DATE(${yy},${mm},1),${D},"<"&DATE(${yy},${mm + 1},1)`;
+      const f2 = `=COUNTIFS(${N},A2,${T},"*연차*"${rng})+COUNTIFS(${N},A2,${T},"*반차*"${rng})*0.5`;
+      out.innerHTML = `<table class="t"><tr><th>이름</th><th>연차</th><th>반차</th><th>병가</th><th>사용</th><th>부여</th><th>잔여</th></tr>${tr}</table>
+        ${skip ? `<p class="h" style="margin-top:6px">연차·반차·병가가 아닌 기록 ${skip}건은 세지 않았어요 (출장·외근 등).</p>` : ''}
+        <h3 style="margin-top:16px"><i>✓</i>내 표에 맞춘 수식 (집계 시트 C2에 붙이기)</h3>
+        <p class="h">머리글 '${esc(head[ci])}'=${colL(ci)}열, '${esc(head[di])}'=${colL(di)}열, '${esc(head[ti])}'=${colL(ti)}열로 읽었어요.</p>
+        ${code(f1)}<p class="h" style="margin-top:8px">${yy}년 ${mm}월만 셀 때</p>${code(f2.replace(`DATE(${yy},13,1)`, `DATE(${yy + 1},1,1)`))}
+        <div class="row"><button class="btn gh" id="lv_csv">결과 CSV 저장</button></div>`;
+      $('lv_csv').onclick = () => dl('연차집계.csv', ['이름,연차,반차,병가,사용,부여,잔여', ...names.map(n => { const p = P[n], u = p.a + p.h * .5, g = grant[n] ?? 15; return [n, p.a, p.h, p.s, u, g, g - u].join(','); })].join('\r\n'), 'text/csv');
+    };
+    $('lv_ex').onclick = () => {
+      $('lv_in').value = ['이름\t날짜\t구분','김하늘\t2026-10-08\t연차','김하늘\t2026-11-03\t연차','김하늘\t2026-11-04\t오전반차','이도윤\t2026-11-05\t병가','이도윤\t2026-11-12\t연차','박서연\t2026-10-20\t연차','박서연\t2026-10-21\t연차','박서연\t2026-11-10\t오후반차','최민준\t2026-11-07\t출장','최민준\t2026-11-14\t연차'].join('\n');
+      $('lv_gr').value = '김하늘\t15\n이도윤\t11\n박서연\t2\n최민준\t15'; $('lv_m').innerHTML = ''; run(); };
+    $('lv_go').onclick = run; $('lv_m').onchange = run;
+  }},
+welcome: {
+  html:()=>`<p class="h">엑셀 명단을 머리글까지 복사해 붙이고, 양식의 {머리글} 자리가 사람마다 채워져요.</p>
+    <textarea id="wc_in" placeholder="이름	이메일	입사일	부서	출근장소"></textarea>
+    <label class="f">메일 제목</label><input type="text" id="wc_sub" value="[입사 안내] {이름}님, {입사일} 첫 출근 안내드립니다">
+    <label class="f">메일 양식</label><textarea id="wc_tpl" class="plain" style="min-height:190px"></textarea>
+    <div class="row"><button class="btn gh" id="wc_ex">예시 넣기</button><button class="btn o" id="wc_go">사람별 메일 만들기</button></div><div class="out" id="wc_out"></div>`,
+  init(){
+    $('wc_tpl').value = `{이름}님, {부서} 입사를 진심으로 환영합니다.\n\n첫 출근 안내드립니다.\n· 일시: {입사일} 오전 9시\n· 장소: {출근장소}\n· 준비물: 신분증, 통장 사본, 등본 1부\n\n출근하시면 1층 안내데스크에서 인사팀을 찾아 주세요.\n궁금한 점은 이 메일로 회신 주세요.\n\n인사팀 드림`;
+    const run = () => {
+      const {head, rows} = parseTable($('wc_in').value), out = $('wc_out');
+      if (!rows.length){ out.innerHTML = '<p class="ng">명단을 붙여 주세요.</p>'; return; }
+      const ei = head.findIndex(h => /메일|email/i.test(h));
+      const fill = (t, r) => t.replace(/\{([^}]+)\}/g, (m, k) => { const i = head.indexOf(k.trim()); return i >= 0 && r[i] ? r[i] : `⟦${k} 없음⟧`; });
+      const tplKeys = [...($('wc_sub').value + $('wc_tpl').value).matchAll(/\{([^}]+)\}/g)].map(m => m[1].trim());
+      const missing = [...new Set(tplKeys.filter(k => !head.includes(k)))];
+      const blank = rows.filter(r => /⟦/.test(fill($('wc_sub').value + $('wc_tpl').value, r))).length;
+      out.innerHTML = (missing.length ? `<p class="ng">명단에 없는 칸: ${missing.map(esc).join(', ')} (양식의 {} 이름을 명단 머리글과 똑같이 맞춰 주세요)</p>` : `<p class="ok">✓ ${rows.length}통 만들었어요. 첫 통만 확인하고 보내세요.</p>`) +
+        (blank && !missing.length ? `<p class="ng">빈칸이 있는 메일 ${blank}통 (빨간 표시), 명단을 채우고 다시 만들어 주세요.</p>` : '') +
+        rows.map((r, k) => { const sub = fill($('wc_sub').value, r), body = fill($('wc_tpl').value, r), to = ei >= 0 ? r[ei] : '';
+          return `<div class="mail"><div class="to">받는 사람: ${esc(to) || '<span class="ms">이메일 칸 없음</span>'}</div><div class="sub">${esc(sub).replace(/⟦(.*?)⟧/g, '<span class="ms">[$1]</span>')}</div><pre>${esc(body).replace(/⟦(.*?)⟧/g, '<span class="ms">[$1]</span>')}</pre>
+          <div class="acts"><a href="mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}">메일 앱으로 열기</a><button data-copy="${esc(body)}">본문 복사</button></div></div>`; }).join('');
+    };
+    $('wc_ex').onclick = () => { $('wc_in').value = ['이름\t이메일\t입사일\t부서\t출근장소','정유나\tyuna@example.com\t2026-12-01\t마케팅팀\t본사 7층','한지호\tjiho@example.com\t2026-12-01\t회계팀\t본사 5층','오세린\tserin@example.com\t2026-12-08\t영업팀\t'].join('\n'); run(); };
+    $('wc_go').onclick = run;
+  }},
+interview: {
+  html:()=>`<p class="h">면접관이 가능한 날짜·시간을 넣으면 면접 슬롯이 나오고, 지원자에게 보낼 문구가 만들어져요.</p>
+    <div id="iv_days"></div><button class="btn gh" id="iv_add" style="margin-top:8px">+ 날짜 추가</button>
+    <div class="grid3"><div><label class="f">면접 길이(분)</label><input type="number" id="iv_len" value="40"></div><div><label class="f">쉬는 시간(분)</label><input type="number" id="iv_gap" value="10"></div><div><label class="f">포지션</label><input type="text" id="iv_pos" value="마케팅 매니저"></div></div>
+    <label class="f">예약 페이지 링크 (있으면)</label><input type="text" id="iv_link" placeholder="https://...">
+    <div class="row"><button class="btn o" id="iv_go">슬롯 · 문구 만들기</button></div><div class="out" id="iv_out"></div>`,
+  init(){
+    const days = [['2026-11-18','14:00','17:00'],['2026-11-19','10:00','12:00']];
+    const draw = () => { $('iv_days').innerHTML = days.map((d, k) => `<div class="grid3" style="margin-top:6px"><input type="date" data-k="${k}" data-i="0" value="${d[0]}"><input type="time" data-k="${k}" data-i="1" value="${d[1]}"><input type="time" data-k="${k}" data-i="2" value="${d[2]}"></div>`).join(''); };
+    draw();
+    $('iv_days').oninput = e => { const t = e.target; days[t.dataset.k][t.dataset.i] = t.value; };
+    $('iv_add').onclick = () => { days.push(['', '10:00', '12:00']); draw(); };
+    $('iv_go').onclick = () => {
+      const L = +$('iv_len').value || 40, G = +$('iv_gap').value || 0, out = [];
+      days.forEach(([d, s, e]) => { const dd = pdate(d); if (!dd || !s || !e) return; const [sh, sm] = s.split(':').map(Number), [eh, em] = e.split(':').map(Number);
+        let t = sh * 60 + sm; const end = eh * 60 + em;
+        while (t + L <= end){ const hh = x => `${String(Math.floor(x / 60)).padStart(2, '0')}:${String(x % 60).padStart(2, '0')}`; out.push(`${fmtK(dd)} ${hh(t)}~${hh(t + L)}`); t += L + G; } });
+      if (!out.length){ $('iv_out').innerHTML = '<p class="ng">날짜와 시간을 넣어 주세요.</p>'; return; }
+      const link = $('iv_link').value.trim();
+      const msg = `안녕하세요, {지원자명}님.\n${$('iv_pos').value} 포지션 서류 전형에 합격하셔서 면접 일정을 안내드립니다.\n\n` +
+        (link ? `아래 링크에서 편하신 시간을 직접 골라 주세요.\n${link}\n\n` : `아래 시간 중 편하신 시간을 1~3순위로 회신 주세요.\n${out.map((x, i) => `${i + 1}. ${x}`).join('\n')}\n\n`) +
+        `면접은 약 ${L}분 진행되며, 장소는 회신 주시면 따로 안내드리겠습니다.\n감사합니다.\n인사팀 드림`;
+      $('iv_out').innerHTML = `<p class="ok">✓ 슬롯 ${out.length}개</p><table class="t"><tr><th>#</th><th>슬롯</th><th>지원자 (회신 받으면 적기)</th></tr>${out.map((x, i) => `<tr><td>${i + 1}</td><td>${x}</td><td></td></tr>`).join('')}</table>
+        <h3 style="margin-top:14px"><i>✓</i>지원자에게 보낼 문구</h3>${code(msg, 1)}
+        <div class="row"><button class="btn gh" id="iv_csv">슬롯표 CSV 저장</button></div>`;
+      $('iv_csv').onclick = () => dl('면접슬롯.csv', ['번호,슬롯,지원자', ...out.map((x, i) => `${i + 1},${x},`)].join('\r\n'), 'text/csv');
+    };
+  }},
+notice: {
+  html:()=>`<div class="grid2"><div><label class="f">교육명</label><input type="text" id="nt_t" value="개인정보 보호 교육"></div><div><label class="f">대상</label><input type="text" id="nt_w" value="전 직원"></div>
+    <div><label class="f">날짜</label><input type="date" id="nt_d" value="2026-11-26"></div><div><label class="f">시간</label><input type="text" id="nt_h" value="14:00~15:00"></div>
+    <div><label class="f">장소</label><input type="text" id="nt_p" value="본사 3층 대회의실"></div><div><label class="f">준비물</label><input type="text" id="nt_b" value="노트북"></div></div>
+    <div class="row"><button class="btn o" id="nt_go">공지문 만들기</button></div><div class="out" id="nt_out"></div>`,
+  init(){ $('nt_go').onclick = () => { const d = pdate($('nt_d').value); if (!d) return toast('날짜를 넣어 주세요');
+    const pre = new Date(d); pre.setDate(d.getDate() - 1); if (pre.getDay() === 0) pre.setDate(pre.getDate() - 2); if (pre.getDay() === 6) pre.setDate(pre.getDate() - 1);
+    const a = `[교육 안내] ${$('nt_t').value} (${fmtK(d)} ${$('nt_h').value})\n\n${$('nt_w').value} 대상 ${$('nt_t').value}을 아래와 같이 진행합니다.\n· 일시: ${fmtK(d)} ${$('nt_h').value}\n· 장소: ${$('nt_p').value}\n· 준비물: ${$('nt_b').value}\n\n참석이 어려운 분은 하루 전까지 인사팀에 알려 주세요.`;
+    const b = `[내일 교육] ${$('nt_t').value}\n내일 ${fmtK(d)} ${$('nt_h').value}, ${$('nt_p').value}에서 진행합니다. 준비물: ${$('nt_b').value}`;
+    $('nt_out').innerHTML = `<h3><i>1</i>공지 메일 (지금 보내기)</h3>${code(a, 1)}<h3><i>2</i>전날 알림 (${fmtK(pre)} 오전 9시로 ${E('배달 지연', '예약 전송')})</h3>${code(b, 1)}`; }; }},
+offboard: {
+  html:()=>`<div class="grid2"><div><label class="f">이름</label><input type="text" id="ob_n" value="박서연"></div><div><label class="f">퇴사일 (마지막 근무일)</label><input type="date" id="ob_d" value="2026-12-31"></div></div>
+    <div class="row"><button class="btn o" id="ob_go">체크리스트 만들기</button></div><div class="out" id="ob_out"></div>`,
+  init(){ $('ob_go').onclick = () => { const d = pdate($('ob_d').value), n = $('ob_n').value || '퇴사자'; if (!d) return toast('퇴사일을 넣어 주세요');
+    const add = k => { const x = new Date(d); x.setDate(x.getDate() + k); if (k < 0){ while (x.getDay() === 0 || x.getDay() === 6) x.setDate(x.getDate() - 1); } return x; };   // 미리 할 일은 주말이면 앞 금요일로
+    const nextMonth15 = new Date(d.getFullYear(), d.getMonth() + 1, 15);
+    const L = [[add(-14), '인수인계 계획 받기', '업무 목록 · 담당자 · 진행 중인 일'],[add(-7), '장비 · 자료 반납 안내', '노트북 · 출입증 · 법인카드'],[add(-5), '계정 정리 요청 (IT)', '메일 전달 설정 · 공유 드라이브 소유권 이전'],
+      [add(-3), '퇴직금 · 연차 정산 금액 확인', '미사용 연차 수당 포함'],[add(0), '장비 반납 · 출입증 회수 · 마지막 면담', ''],[add(0), '계정 비활성화', '퇴근 시간 이후'],
+      [add(14), '퇴직금 · 임금 지급 (퇴직 후 14일 안)', '당사자 합의로 연장 가능 · 규정 확인'],[nextMonth15, '4대보험 자격상실 신고 (다음 달 15일까지)', '최신 기준 확인'],[null, '경력증명서 요청 오면 발급', '증명서 레시피 사용']];
+    $('ob_out').innerHTML = `<p class="ok">✓ ${esc(n)}님 퇴사 체크리스트 ${L.length}개</p><ul class="chk">${L.map(([dt, t, s]) => `<li><b>${dt ? fmtK(dt) : '요청 시'}</b><div>${t}<small>${s}</small></div></li>`).join('')}</ul>
+      <div class="row"><button class="btn gh" id="ob_cp">목록 복사</button><button class="btn gh" id="ob_csv">CSV 저장</button></div>`;
+    const txt = `[${n}님 퇴사 체크리스트] 퇴사일 ${fmt(d)}\n` + L.map(([dt, t]) => `□ ${dt ? fmtK(dt) : '요청 시'} ${t}`).join('\n');
+    $('ob_cp').onclick = () => copy(txt);
+    $('ob_csv').onclick = () => dl(`퇴사체크_${n}.csv`, ['날짜,할 일,메모,완료', ...L.map(([dt, t, s]) => `${dt ? fmt(dt) : ''},${t},${s},`)].join('\r\n'), 'text/csv'); }; }},
+cert: {
+  html:()=>`<div class="grid2"><div><label class="f">종류</label><select id="ct_k"><option>재직증명서</option><option>경력증명서</option></select></div><div><label class="f">이름</label><input type="text" id="ct_n" value="김하늘"></div>
+    <div><label class="f">생년월일</label><input type="text" id="ct_b" value="1994.05.12"></div><div><label class="f">부서 · 직위</label><input type="text" id="ct_p" value="마케팅팀 · 대리"></div>
+    <div><label class="f">입사일</label><input type="date" id="ct_s" value="2022-03-02"></div><div><label class="f">퇴사일 (경력증명서)</label><input type="date" id="ct_e"></div>
+    <div><label class="f">회사명</label><input type="text" id="ct_c" value="주식회사 예시"></div><div><label class="f">용도</label><input type="text" id="ct_u" value="금융기관 제출용"></div></div>
+    <div class="row"><button class="btn o" id="ct_go">증명서 채우기</button></div><div class="out" id="ct_out"></div>`,
+  init(){ $('ct_go').onclick = () => { const k = $('ct_k').value, s = pdate($('ct_s').value), e = pdate($('ct_e').value), now = new Date();
+    if (k === '경력증명서' && !e) return toast('경력증명서는 퇴사일을 넣어 주세요');
+    $('ct_out').innerHTML = `<div class="cert"><h4>${k}</h4><table><tr><td>성명</td><td>${esc($('ct_n').value)}</td></tr><tr><td>생년월일</td><td>${esc($('ct_b').value)}</td></tr><tr><td>소속 · 직위</td><td>${esc($('ct_p').value)}</td></tr>
+      <tr><td>${k === '재직증명서' ? '재직 기간' : '근무 기간'}</td><td>${s ? fmt(s) : ''} ~ ${k === '재직증명서' ? '현재' : fmt(e)}</td></tr><tr><td>용도</td><td>${esc($('ct_u').value)}</td></tr></table>
+      <div class="foot">위와 같이 ${k === '재직증명서' ? '재직하고 있음을' : '근무하였음을'} 증명합니다.<br><br>${fmt(now).replace(/-/g, '. ')}.<br><b>${esc($('ct_c').value)}</b> 대표이사 (인)</div></div>
+      <div class="row"><button class="btn gh" onclick="window.print()">인쇄 · PDF로 저장</button></div>`; }; }},
+jobpost: {
+  html:()=>`<div class="grid2"><div><label class="f">직무명</label><input type="text" id="jp_t" value="퍼포먼스 마케터"></div><div><label class="f">경력</label><input type="text" id="jp_y" value="3~5년"></div></div>
+    <label class="f">주요 업무</label><textarea id="jp_w" class="plain" style="min-height:70px">메타·구글 광고 운영, 주간 성과 리포트, 광고 소재 테스트</textarea>
+    <label class="f">자격 · 우대</label><textarea id="jp_q" class="plain" style="min-height:60px">광고 운영 3년 이상, 엑셀 피벗 가능 / GA4 경험 우대</textarea>
+    <label class="f">근무 조건</label><input type="text" id="jp_c" value="정규직 · 서울 성동구 · 주 5일">
+    <div class="row"><button class="btn o" id="jp_go">AI 지시문 만들기</button></div><div class="out" id="jp_out"></div>`,
+  init(){ $('jp_go').onclick = () => { const p = `너는 채용 담당자야. 아래 정보로 채용 공고 초안을 써 줘.\n\n[직무] ${$('jp_t').value} (경력 ${$('jp_y').value})\n[주요 업무] ${$('jp_w').value}\n[자격·우대] ${$('jp_q').value}\n[근무 조건] ${$('jp_c').value}\n\n조건:\n- 순서: 한 줄 소개 → 이런 일을 해요 → 이런 분을 찾아요 → 이런 분이면 더 좋아요 → 근무 조건 → 전형 절차\n- 위 정보에 없는 급여·복지·회사 자랑은 지어내지 말고 [확인 필요]로 비워 둬.\n- 나이·성별·출신 지역 등 차별로 읽힐 수 있는 표현은 쓰지 마.\n- 문장은 짧게, 항목은 글머리표로.`;
+    $('jp_out').innerHTML = `<p class="h">회사에서 쓰는 AI에 그대로 붙여 넣으세요.</p>${code(p, 1)}`; }; }},
+screen: {
+  html:()=>`<label class="f">평가 기준 (한 줄에 하나)</label><textarea id="sc_c" class="plain" style="min-height:100px">광고 운영 경력 3년 이상\n월 광고비 1천만 원 이상 운영 경험\n성과 리포트 작성 경험\n협업 · 커뮤니케이션 사례</textarea>
+    <div class="row"><button class="btn o" id="sc_go">AI 지시문 만들기</button></div><div class="out" id="sc_out"></div>`,
+  init(){ $('sc_go').onclick = () => { const c = $('sc_c').value.split('\n').map(s => s.trim()).filter(Boolean);
+    const p = `아래 평가 기준의 항목별로, 붙여 넣는 지원서에서 근거가 되는 문장을 찾아 표로 정리해 줘.\n\n[평가 기준]\n${c.map((x, i) => `${i + 1}. ${x}`).join('\n')}\n\n[표 형식] 기준 | 근거 문장(원문 그대로) | 근거 위치(경력/자기소개 등)\n\n지켜 줘:\n- 점수, 순위, 합격·불합격 의견은 쓰지 마.\n- 근거가 없으면 "확인 안 됨"으로 적어.\n- 지원서에 없는 내용을 추측하지 마.\n\n[지원서 (이름·연락처·주소·생년월일은 지운 상태)]\n(여기에 붙여 넣기)`;
+    $('sc_out').innerHTML = `<div class="warn"><b>붙이기 전에:</b> 이름·연락처·주소·생년월일·사진을 지웠나요? 회사가 승인한 AI인가요?</div>${code(p, 1)}`; }; }}
+};
+
+// ───────── 화면 ─────────
+let cur = 'leave';
+function renderList(){ $('list').innerHTML = R.map(r => `<button class="item ${r.id === cur ? 'on' : ''}" data-id="${r.id}"><span class="bd ${r.g}">${r.g === 'r' ? '① 규칙' : '② AI 초안'}</span><b>${r.t}</b><span>${r.s}</span></button>`).join(''); }
+function renderRC(){
+  const r = R.find(x => x.id === cur), st = r.steps();
+  $('rc').innerHTML = `<span class="bd ${r.g}">${r.g === 'r' ? '① 규칙으로 자동화' : '② AI 초안 + 사람 확인'}</span><h2>${r.t}</h2><p class="why">${r.why}</p>
+    <div class="flow"><div><b>재료</b>${r.f[0]}</div><div><b>결과</b>${r.f[1]}</div><div><b>사람이 할 일</b>${r.f[2]}</div></div>
+    <h3><i>1</i>만드는 순서 · ${ENV === 'ms' ? 'MS 오피스' : '구글'} 기준</h3><ol class="steps">${st.map(s => `<li>${s}</li>`).join('')}</ol>
+    ${r.warn ? `<div class="warn">${r.warn}</div>` : ''}
+    <div class="human"><b>사람이 하는 일 ·</b> ${r.human}</div>
+    <div class="try"><b>바로 해 보기</b>${TRY[r.try].html()}</div>`;
+  TRY[r.try].init();
+}
+$('list').onclick = e => { const b = e.target.closest('.item'); if (!b) return; cur = b.dataset.id; renderList(); renderRC(); $('rc').scrollIntoView({behavior: 'smooth', block: 'start'}); };
+$('env').onclick = e => { const b = e.target.closest('button'); if (!b) return; ENV = b.dataset.e; [...$('env').children].forEach(x => x.classList.toggle('on', x === b)); renderRC(); };
+document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copy(b.dataset.copy); });
+renderList(); renderRC();
+</script>
+</body>
+</html>
