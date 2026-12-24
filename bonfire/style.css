@@ -1,0 +1,74 @@
+/* 마지막 장작 — 공통 스타일
+   반전 전(bait): 밝은 퀴즈쇼 / 반전 뒤(night): 겨울밤 모닥불 */
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; word-break: keep-all;
+  transition: background .8s, color .8s;
+}
+button, input { font: inherit; }
+
+/* ── 밝은 퀴즈쇼 ── */
+body.bait {
+  --bg: #fff7e6; --ink: #2b2118; --sub: #7a6a58; --card: #ffffff; --line: #f0dfc4;
+  --accent: #ff8a00; --accent2: #2f6bff; --good: #22a35a; --bad: #e5484d; --chip: #fff1d6;
+  background: radial-gradient(circle at 20% 0%, #ffe3a3 0, transparent 45%), radial-gradient(circle at 90% 20%, #c9dcff 0, transparent 40%), var(--bg);
+  color: var(--ink);
+}
+/* ── 겨울밤 모닥불 ── */
+body.night {
+  --bg: #0b0f1a; --ink: #f6efe6; --sub: #a99c8c; --card: #151b2b; --line: #26304a;
+  --accent: #ff8a3d; --accent2: #ffc76b; --good: #5fd38d; --bad: #ff5d5d; --chip: #1d2538;
+  background: radial-gradient(ellipse at 50% 120%, rgba(255,120,40,.28) 0, transparent 55%), radial-gradient(ellipse at 50% -20%, #1a2340 0, transparent 60%), var(--bg);
+  color: var(--ink);
+}
+/* 극한의 추위 배경 (TV=가로판, 세로 화면=세로판) */
+body.night { text-shadow: 0 2px 12px rgba(0,0,0,.75); }
+body.night .btn, body.night .card { text-shadow: none; }
+body.night::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(6,10,20,.55) 0, rgba(6,10,20,.15) 70%),
+    url(img/bg_wide.jpg) center bottom / cover no-repeat, #0b1426;
+}
+@media (orientation: portrait) {
+  body.night::before {
+    background:
+      radial-gradient(ellipse at 50% 45%, rgba(6,10,20,.55) 0, rgba(6,10,20,.15) 70%),
+      url(img/bg_tall.jpg) center bottom / cover no-repeat, #0b1426;
+  }
+}
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+body.night .card { background: rgba(17,24,42,.86); border-color: rgba(150,180,230,.22); box-shadow: 0 10px 40px rgba(0,0,0,.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+
+.btn {
+  border: 0; border-radius: 16px; padding: 14px 22px; font-weight: 800; font-size: 18px; cursor: pointer;
+  background: var(--accent); color: #fff; box-shadow: 0 4px 0 rgba(0,0,0,.18); transition: transform .08s, opacity .2s;
+}
+body.night .btn:not(.ghost) { color: #1a0f05; }
+.btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); box-shadow: none; }
+.btn.sm { padding: 8px 14px; font-size: 15px; border-radius: 12px; }
+
+.pill { display: inline-block; padding: 6px 14px; border-radius: 999px; background: var(--chip); color: var(--accent); font-weight: 800; }
+
+.ember { display: inline-block; font-size: 1.6em; filter: drop-shadow(0 0 8px rgba(255,120,40,.7)); animation: flick 1.6s ease-in-out infinite; }
+.ember:nth-child(2) { animation-delay: .4s; } .ember:nth-child(3) { animation-delay: .8s; }
+.ember.out { filter: grayscale(1); opacity: .35; animation: none; }
+@keyframes flick { 0%,100% { transform: scale(1) rotate(-2deg); } 50% { transform: scale(1.08) rotate(2deg); } }
+
+.nchip { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 14px; background: var(--chip); color: var(--sub); }
+.nchip b { font-size: 20px; line-height: 1; } .nchip small { font-size: 11px; margin-top: 2px; }
+.nchip.now { background: var(--accent); color: #1a0f05; }
+.nchip.ok { color: var(--good); } .nchip.bad { color: var(--bad); text-decoration: line-through; }
+
+#conn { position: fixed; top: 0; left: 0; right: 0; background: var(--bad); color: #fff; text-align: center; padding: 6px; font-weight: 700; transform: translateY(-100%); transition: transform .3s; z-index: 99; }
+#conn.show { transform: none; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 30px); opacity: 0; background: #222; color: #fff; padding: 12px 18px; border-radius: 14px; font-weight: 700; transition: .25s; z-index: 98; max-width: 90vw; text-align: center; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes fadeUp { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }

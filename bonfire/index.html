@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모두의 상식 퀴즈</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 18px; padding: 16px 28px 0; min-height: 76px; }
+  .logo { font-size: clamp(22px, 2vw, 32px); font-weight: 900; letter-spacing: -.5px; }
+  body.bait .logo span { color: var(--accent2); }
+  .daylabel { font-weight: 800; color: var(--sub); font-size: clamp(16px, 1.3vw, 22px); }
+  .hright { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+  .nights { display: flex; gap: 8px; }
+  .embers { font-size: clamp(18px, 1.6vw, 26px); display: flex; gap: 4px; }
+  main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 10px 40px; min-height: 0; }
+  footer { display: flex; align-items: flex-end; gap: 16px; padding: 0 28px 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; min-width: 0; }
+  .chip { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--chip); font-weight: 800; font-size: clamp(14px, 1.1vw, 18px); border: 2px solid transparent; transition: .2s; }
+  .chip i { width: 12px; height: 12px; border-radius: 50%; background: var(--pc); flex: none; }
+  .chip.done { border-color: var(--good); }
+  .chip.done::after { content: '✓'; color: var(--good); }
+  .chip.off { opacity: .45; }
+  .chip.off::after { content: '연결 끊김'; font-size: 12px; color: var(--sub); font-weight: 700; }
+  .ctrls { display: flex; gap: 8px; align-items: center; flex: none; }
+  .ctrls .btn.main { font-size: 20px; padding: 16px 28px; min-width: 190px; }
+  .kbd { font-size: 12px; color: var(--sub); text-align: right; margin-top: 4px; }
+
+  /* 대기실 */
+  .lobby { display: grid; grid-template-columns: 1fr 1.1fr; gap: 28px; width: min(1300px, 100%); }
+  .qr { text-align: center; padding: 30px; }
+  .qr h2 { margin: 0 0 6px; font-size: clamp(24px, 2.2vw, 34px); }
+  .qr img { width: min(40vh, 340px); height: auto; display: block; margin: 12px auto; }
+  .qr .url { font-family: Consolas, monospace; font-size: 18px; background: var(--chip); display: inline-block; padding: 6px 12px; border-radius: 10px; word-break: break-all; }
+  .qr p { color: var(--sub); margin: 8px 0 0; font-size: 16px; }
+  .side { padding: 26px 28px; display: flex; flex-direction: column; gap: 14px; }
+  .side h3 { margin: 0; font-size: 22px; }
+  .side h3 small { color: var(--sub); font-weight: 700; font-size: 16px; margin-left: 6px; }
+  .plist { display: flex; flex-wrap: wrap; gap: 10px; min-height: 52px; align-content: flex-start; }
+  .plist .chip { font-size: 18px; animation: pop .35s; }
+  .plist .chip button { border: 0; background: none; color: var(--sub); cursor: pointer; font-size: 18px; padding: 0 0 0 4px; }
+  .empty { color: var(--sub); }
+  .timer.paused { color: var(--accent2); }
+  .pausenote { min-height: 1.4em; font-weight: 800; color: var(--accent2); font-size: 18px; margin-top: 4px; }
+  .autosw { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 4px; padding: 12px 14px; border: 2px solid var(--line); border-radius: 14px; cursor: pointer; }
+  .autosw input { width: 22px; height: 22px; margin-top: 2px; accent-color: var(--accent); }
+  .autosw small { display: block; color: var(--sub); font-size: 13px; margin-top: 3px; line-height: 1.45; }
+  .prizes { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; }
+  .prizes label { font-weight: 800; color: var(--sub); }
+  .prizes input { border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; background: transparent; color: var(--ink); }
+  .hint { color: var(--sub); font-size: 15px; line-height: 1.5; margin: 0; }
+
+  /* 문제 */
+  .qwrap { width: min(1400px, 100%); text-align: center; }
+  .qhead { display: flex; align-items: center; justify-content: center; gap: 14px; }
+  .qhead .pill { font-size: clamp(16px, 1.4vw, 22px); }
+  .qtext { font-size: clamp(34px, 4.2vw, 68px); line-height: 1.25; margin: 22px 0 10px; font-weight: 900; letter-spacing: -1px; animation: fadeUp .5s; }
+  .qrule { color: var(--sub); font-size: clamp(16px, 1.5vw, 24px); margin: 0 0 26px; }
+  .opts { display: grid; gap: 16px; grid-template-columns: repeat(var(--n), 1fr); max-width: 1300px; margin: 0 auto; }
+  .opt { padding: 26px 16px; font-size: clamp(22px, 2.2vw, 36px); font-weight: 900; border-radius: 20px; background: var(--card); border: 3px solid var(--line); animation: pop .4s backwards; }
+  .opt small { display: block; font-size: .5em; color: var(--sub); margin-bottom: 6px; }
+  .opt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 15%, var(--card)); }
+  .opt.dim { opacity: .35; }
+  .phonehint { font-size: clamp(22px, 2vw, 32px); font-weight: 800; color: var(--accent); margin: 10px 0; }
+  .timer { font-weight: 900; font-variant-numeric: tabular-nums; color: var(--sub); font-size: clamp(18px, 1.6vw, 26px); }
+  .timer.big { font-size: clamp(30px, 3vw, 48px); }
+  .timer.zero { color: var(--bad); }
+  .progress { margin-top: 26px; font-weight: 800; color: var(--sub); font-size: clamp(16px, 1.4vw, 22px); }
+
+  /* 공개 */
+  .summary { font-size: clamp(30px, 3.4vw, 56px); font-weight: 900; margin: 18px 0 6px; animation: pop .5s; }
+  .summary2 { font-size: clamp(20px, 2vw, 32px); font-weight: 800; color: var(--accent); margin: 0 0 22px; animation: fadeUp .5s .3s backwards; }
+  .rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; max-width: 1400px; margin: 0 auto; }
+  .row { background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 14px; text-align: center; animation: pop .4s backwards; position: relative; }
+  .row .nm { font-weight: 800; color: var(--sub); font-size: 17px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .row .nm i { width: 10px; height: 10px; border-radius: 50%; background: var(--pc); }
+  .row .ans { font-size: clamp(22px, 2vw, 32px); font-weight: 900; margin-top: 6px; overflow-wrap: anywhere; }
+  .row .d { position: absolute; top: -10px; right: -8px; background: var(--good); color: #fff; font-weight: 900; border-radius: 999px; padding: 3px 10px; font-size: 16px; }
+  .row .d.neg { background: var(--bad); }
+  .votes { display: flex; flex-direction: column; gap: 10px; max-width: 900px; margin: 0 auto; }
+  .vbar { display: grid; grid-template-columns: 140px 1fr 50px; align-items: center; gap: 12px; font-weight: 800; font-size: 20px; animation: fadeUp .4s backwards; }
+  .vbar .b { height: 26px; border-radius: 8px; background: var(--chip); overflow: hidden; }
+  .vbar .b span { display: block; height: 100%; background: var(--accent); width: 0; transition: width .8s; }
+  .vbar.top { color: var(--bad); }
+
+  /* 반전 */
+  body.dark { background: #000; }
+  .twist { text-align: center; max-width: 1400px; }
+  .twist .big { font-size: clamp(40px, 5vw, 84px); font-weight: 900; letter-spacing: -1.5px; line-height: 1.2; animation: fadeUp 1.2s; }
+  .twist .sub { font-size: clamp(22px, 2.4vw, 40px); color: var(--sub); margin-top: 22px; animation: fadeUp 1.2s .9s backwards; line-height: 1.4; }
+  .twist .myst { margin-top: 30px; font-size: clamp(24px, 2.4vw, 40px); font-weight: 800; color: var(--accent2); animation: pop .6s 1.6s backwards; line-height: 1.4; }
+  .dots { margin-top: 40px; display: flex; gap: 8px; justify-content: center; }
+  .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+  .dots i.on { background: var(--accent); }
+
+  /* 밤 */
+  .paywrap { text-align: center; width: min(1300px, 100%); }
+  .ntitle { font-size: clamp(22px, 2vw, 34px); font-weight: 900; color: var(--accent2); letter-spacing: 2px; }
+  .fire { font-size: clamp(70px, 10vh, 130px); line-height: 1.1; filter: drop-shadow(0 0 30px rgba(255,120,40,.8)); animation: flick 1.4s ease-in-out infinite; margin: 8px 0; }
+  .fire.out { filter: grayscale(1) brightness(.6); animation: none; }
+  .target small { display: block; font-size: clamp(18px, 1.6vw, 26px); color: var(--sub); font-weight: 800; }
+  .target b { font-size: clamp(90px, 14vh, 170px); line-height: 1; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .target span { font-size: clamp(26px, 2.4vw, 40px); font-weight: 900; color: var(--accent); }
+  .paytip { color: var(--sub); font-size: clamp(18px, 1.6vw, 26px); margin: 10px 0 14px; line-height: 1.5; }
+  .vs { display: flex; align-items: center; justify-content: center; gap: 6vw; margin: 18px 0; }
+  .vs > div small { display: block; color: var(--sub); font-weight: 800; font-size: clamp(18px, 1.6vw, 26px); }
+  .vs > div b { font-size: clamp(90px, 15vh, 180px); font-weight: 900; line-height: 1.05; font-variant-numeric: tabular-nums; }
+  .vs .gt { font-size: clamp(30px, 3vw, 50px); color: var(--sub); font-weight: 900; }
+  .verdict { font-size: clamp(32px, 3.6vw, 60px); font-weight: 900; min-height: 1.3em; }
+  .verdict.ok { color: var(--good); animation: pop .5s; } .verdict.bad { color: var(--bad); animation: pop .5s; }
+  .verdict small { display: block; font-size: .45em; color: var(--sub); margin-top: 8px; font-weight: 800; }
+
+  /* 결과 */
+  .endwrap { text-align: center; width: min(1300px, 100%); }
+  .endbig { font-size: clamp(44px, 5.4vw, 90px); font-weight: 900; letter-spacing: -1.5px; animation: pop .7s; }
+  .endsub { font-size: clamp(20px, 2vw, 34px); color: var(--sub); margin-top: 14px; line-height: 1.5; animation: fadeUp .8s .4s backwards; }
+  .winner { font-size: clamp(60px, 8vw, 140px); font-weight: 900; animation: pop .8s; }
+  .winner small { display: block; font-size: .25em; color: var(--sub); }
+  .prize { display: inline-block; margin-top: 16px; font-size: clamp(20px, 2vw, 32px); font-weight: 800; padding: 10px 22px; border-radius: 999px; background: var(--chip); color: var(--accent2); }
+  .rank { display: flex; flex-direction: column; gap: 10px; max-width: 900px; margin: 0 auto; }
+  .rk { display: grid; grid-template-columns: 70px 1fr auto auto; align-items: center; gap: 16px; padding: 12px 22px; border-radius: 16px; background: var(--card); border: 2px solid var(--line); font-size: clamp(18px, 1.6vw, 26px); animation: fadeUp .4s backwards; text-align: left; }
+  .rk .rn { font-weight: 900; color: var(--sub); }
+  .rk b { display: flex; align-items: center; gap: 10px; } .rk b i { width: 12px; height: 12px; border-radius: 50%; background: var(--pc); }
+  .rk .pz { color: var(--accent2); font-weight: 800; font-size: .8em; }
+  .rk strong { font-variant-numeric: tabular-nums; }
+  .rk.first { border-color: var(--accent); }
+  .rk.last .pz { color: var(--bad); }
+  table.rec { border-collapse: separate; border-spacing: 0; margin: 0 auto; font-size: clamp(16px, 1.4vw, 22px); background: var(--card); border-radius: 16px; overflow: hidden; border: 1px solid var(--line); }
+  .rec th, .rec td { padding: 10px 18px; border-bottom: 1px solid var(--line); text-align: center; font-variant-numeric: tabular-nums; }
+  .rec th { color: var(--sub); font-weight: 800; }
+  .rec td:first-child, .rec th:first-child { text-align: left; font-weight: 800; }
+  .rec tr.sum td { color: var(--sub); font-weight: 800; }
+  .rec td.zero { color: var(--bad); font-weight: 900; }
+  .rec td.fail, .rec th.fail { background: color-mix(in srgb, var(--bad) 14%, transparent); }
+  .rectitle { font-size: clamp(26px, 2.6vw, 42px); font-weight: 900; margin: 0 0 18px; }
+  .gate { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  .gate .card { max-width: 420px; text-align: center; padding: 30px 24px; display: flex; flex-direction: column; gap: 14px; }
+  .glogo { font-size: 28px; font-weight: 900; }
+  .glogo span { color: var(--accent2); }
+  .gate p { margin: 0; line-height: 1.6; }
+  .gate .gsub { color: var(--sub); font-size: 15px; }
+  .gurl { font-family: Consolas, monospace; font-size: 14px; background: var(--chip); padding: 8px 10px; border-radius: 10px; word-break: break-all; }
+  /* 휴대폰을 진행 화면으로 쓸 때 */
+  @media (max-width: 760px) {
+    body { height: auto; min-height: 100dvh; overflow-x: hidden; overflow-y: auto; }
+    header { padding: 12px 14px 0; flex-wrap: wrap; gap: 10px; min-height: 0; }
+    .hright { margin-left: 0; width: 100%; justify-content: space-between; }
+    main { padding: 10px 12px; }
+    .lobby { grid-template-columns: 1fr; gap: 14px; }
+    .qr { padding: 18px; }
+    .qr img { width: min(70vw, 300px); }
+    .qr .url { font-size: 12px; }
+    .qr p { word-break: keep-all; text-wrap: pretty; }
+    footer { flex-direction: column; align-items: stretch; padding: 0 12px 14px; }
+    .ctrls { flex-wrap: wrap; justify-content: flex-end; }
+  }
+</style>
+</head>
+<body class="bait">
+<header>
+  <div class="logo" id="logo"></div>
+  <div class="daylabel" id="daylabel"></div>
+  <div class="hright"><div class="nights" id="nights"></div><div class="embers" id="embers"></div></div>
+</header>
+<main id="stage"></main>
+<footer>
+  <div class="chips" id="chips"></div>
+  <div>
+    <div class="ctrls" id="ctrls"></div>
+    <div class="kbd" id="kbd"></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="engine.js"></script>
+<script src="net.js"></script>
+<script src="common.js"></script>
+<script>
+let S = null, stageKey = '', timers = [], holdKey = '';
+const act = body => HOST.act(body);
+const $ = id => document.getElementById(id);
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+if (!phoneGate()) W.connect('host', st => { S = st; render(); });
+// 휴대폰으로 이 주소를 열면: 진행 화면은 TV·노트북에서 여는 거라고 먼저 알려 준다
+function phoneGate() {
+  if (!matchMedia('(max-width: 760px)').matches || /[?&]here\b/.test(location.search)) return false;
+  const url = location.origin + location.pathname;
+  document.body.className = 'bait';
+  document.body.innerHTML = `<div class="gate"><div class="card">
+    <div class="glogo">모두의 <span>상식</span> 퀴즈</div>
+    <p>이 주소는 모두 같이 보는 <b>진행 화면</b>이에요.<br>TV나 노트북에서 열어 주세요.</p>
+    <div class="gurl">${W.esc(url)}</div>
+    <button class="btn" id="gcopy">주소 복사하기</button>
+    <p class="gsub">진행 화면에 QR이 뜨면<br>각자 휴대폰으로 찍고 들어오면 돼요.</p>
+    <button class="btn ghost sm" id="ghere">이 휴대폰으로 진행하기</button>
+  </div></div>`;
+  document.getElementById('gcopy').onclick = () => navigator.clipboard.writeText(url).then(() => W.toast('주소를 복사했어요'), () => W.toast(url));
+  document.getElementById('ghere').onclick = () => { location.search = '?here'; };
+  return true;
+}
+setInterval(tickTimer, 250);
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || !S || S.phase === 'lobby') return; // 대기실에선 버튼을 직접 눌러야 시작
+  if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowRight') { e.preventDefault(); const b = $('main'); if (b && !b.disabled) b.click(); }
+});
+
+function render() {
+  const rev = W.revealed(S);
+  const dark = S.phase === 'twist';
+  document.body.className = (rev ? 'night' : 'bait') + (dark ? ' dark' : '');
+  document.title = rev ? '마지막 장작' : '모두의 상식 퀴즈';
+  $('logo').innerHTML = rev ? '🔥 마지막 장작' : '모두의 <span>상식</span> 퀴즈';
+  $('daylabel').textContent = W.dayLabel(S);
+  // 합계 공개 중에는 결과가 뜰 때까지 위쪽 불씨·밤 표시를 공개 전 상태로 둔다
+  const hold = S.phase === 'pay' && S.pay.sub === 'reveal' && holdKey !== S.phase + '|' + S.seq;
+  const H = hold ? { ...S, embers: S.embers + (S.pay.result.success ? 0 : 1), history: S.history.slice(0, -1) } : S;
+  $('nights').innerHTML = rev && !dark && S.phase !== 'end' ? W.nightsHTML(H) : '';
+  $('embers').innerHTML = rev && !dark ? W.embersHTML(H) : '';
+  $('chips').innerHTML = S.phase === 'lobby' || dark ? '' : S.players.map(p =>
+    `<span class="chip${p.done ? ' done' : ''}${p.online ? '' : ' off'}" style="--pc:${p.color}"><i></i>${W.esc(p.name)}</span>`).join('');
+
+  const key = S.phase + '|' + S.seq;
+  if (key !== stageKey) { stageKey = key; timers.forEach(clearTimeout); timers = []; buildStage(); }
+  updateStage();
+  renderCtrls();
+}
+
+// ───────── 큰 화면: 단계가 바뀔 때 한 번만 그리기 ─────────
+function buildStage() {
+  const st = $('stage');
+  if (S.phase === 'lobby') {
+    st.innerHTML = `<div class="lobby">
+      <div class="card qr"><h2>휴대폰으로 찍고 들어오세요</h2><img id="qr" alt="QR"><div class="url" id="url"></div>
+        <p>와이파이가 달라도 돼요. 휴대폰 데이터로도 들어와요</p><p id="tunnel"></p></div>
+      <div class="card side">
+        <h3>참가자<small id="pcount"></small></h3><div class="plist" id="plist"></div>
+        <label class="autosw"><input type="checkbox" id="autosw"><span><b>사회자 없이 자동 진행</b><small id="autonote"></small></span></label>
+        <h3>상품</h3>
+        <div class="prizes">
+          <label>1등</label><input data-k="first" placeholder="예: 치킨 기프티콘">
+          <label>2등</label><input data-k="second" placeholder="비워 둬도 돼요">
+          <label>3등</label><input data-k="third" placeholder="비워 둬도 돼요">
+          <label>꼴찌</label><input data-k="last" placeholder="벌칙 예: 설거지">
+        </div>
+        <p class="hint">상품이나 벌칙이 걸려 있어야 훨씬 재밌어요.<br>규칙은 시작하면 알려 드려요.</p>
+      </div></div>`;
+    $('autosw').onchange = e => act({ type: 'auto', on: e.target.checked });
+    st.querySelectorAll('.prizes input').forEach(inp => {
+      inp.value = S.prizes[inp.dataset.k] || '';
+      inp.addEventListener('change', () => { const pz = {}; st.querySelectorAll('.prizes input').forEach(i => { pz[i.dataset.k] = i.value.trim(); }); act({ type: 'prizes', prizes: pz }); });
+    });
+    return;
+  }
+  if (S.phase === 'q') return S.q.sub === 'ask' ? buildAsk() : buildReveal();
+  if (S.phase === 'twist') return buildTwist();
+  if (S.phase === 'pay') return S.pay.sub === 'talk' ? buildTalk() : buildPayReveal();
+  if (S.phase === 'end') return buildEnd();
+}
+
+function optsHTML(card, right) {
+  const o = card.input.options;
+  return `<div class="opts" style="--n:${Math.min(o.length, o.length > 4 ? 3 : 4)}">${o.map((t, i) =>
+    `<div class="opt${right == null ? '' : i === right ? ' right' : ' dim'}" style="animation-delay:${i * 0.08}s"><small>${i + 1}</small>${W.esc(t)}</div>`).join('')}</div>`;
+}
+function inputHint(card) {
+  if (card.input.kind === 'choice') return optsHTML(card);
+  if (card.input.kind === 'player') return '<div class="phonehint">휴대폰에서 한 사람을 고르세요</div>';
+  if (card.input.kind === 'text') return '<div class="phonehint">✍️ 휴대폰에 답을 적어 주세요</div>';
+  return '<div class="phonehint">휴대폰에 숫자를 적어 주세요</div>';
+}
+function buildAsk() {
+  const c = S.q.card;
+  $('stage').innerHTML = `<div class="qwrap">
+    <div class="qhead"><span class="pill">${W.esc(c.title)}</span><span class="timer" id="timer"></span></div>
+    <h1 class="qtext">${W.esc(c.text)}</h1>
+    <p class="qrule">${W.esc(c.rule)}</p>
+    ${inputHint(c)}
+    <div class="progress" id="progress"></div></div>`;
+}
+function buildReveal() {
+  const c = S.q.card, R = S.q.result;
+  let body = '';
+  if (c.type === 'quiz' && c.input.kind === 'choice') body += optsHTML(c);
+  if (R.votes) {
+    const max = Math.max(1, ...R.votes.map(v => v.n));
+    body += `<div class="votes">${R.votes.filter(v => v.n > 0).map((v, i) => `<div class="vbar${v.n === max ? ' top' : ''}" style="animation-delay:${i * 0.35}s"><span>${W.esc(W.name(S, v.id))}</span><div class="b"><span data-w="${v.n / max * 100}"></span></div><span>${v.n}표</span></div>`).join('')}</div>`;
+  } else if (!R.hideRows) {
+    body += `<div class="rows" style="margin-top:${c.type === 'quiz' && c.input.kind === 'choice' ? 22 : 0}px">${R.rows.map((r, i) => {
+      const p = W.player(S, r.id) || {};
+      const d = R.hideDelta || !r.delta ? '' : `<span class="d${r.delta < 0 ? ' neg' : ''}">${r.delta > 0 ? '+' : ''}${r.delta}</span>`;
+      return `<div class="row" style="--pc:${p.color};animation-delay:${0.6 + i * 0.45}s"><div class="nm"><i></i>${W.esc(p.name)}</div><div class="ans">${W.esc(r.label)}</div>${d}</div>`;
+    }).join('')}</div>`;
+  }
+  const n = R.votes ? R.votes.filter(v => v.n > 0).length : R.hideRows ? 0 : R.rows.length;
+  const lead = R.votes ? 0.3 : 0.6;
+  $('stage').innerHTML = `<div class="qwrap">
+    <div class="qhead"><span class="pill">${W.esc(c.title)}</span></div>
+    <div class="qrule" style="margin:14px 0 0">${W.esc(c.text)}</div>
+    <div id="sumwrap" style="visibility:hidden"><div class="summary">${W.esc(R.summary[0])}</div><div class="summary2">${W.esc(R.summary[1] || '')}</div></div>
+    ${body}</div>`;
+  for (let i = 0; i < n; i++) later(() => W.sound.tick(), (lead + i * (R.votes ? 0.35 : 0.45)) * 1000);
+  later(() => { $('stage').querySelectorAll('.vbar .b span').forEach(s => { s.style.width = s.dataset.w + '%'; }); }, 200);
+  // 한 명씩 다 보여 준 뒤에 요약
+  later(() => {
+    const s = $('sumwrap'); if (s) { s.style.visibility = 'visible'; W.sound.good(); }
+    if (R.right != null) $('stage').querySelectorAll('.opt').forEach((o, i) => o.classList.add(i === R.right ? 'right' : 'dim'));
+  }, (lead + n * (R.votes ? 0.35 : 0.45) + 0.4) * 1000);
+}
+function buildTwist() {
+  const t = S.twist;
+  if (t.step === 0) W.sound.boom();
+  const m = t.mysteryResult;
+  $('stage').innerHTML = `<div class="twist">
+    <div class="big">${W.esc(t.slide.big)}</div>
+    ${t.slide.sub ? `<div class="sub">${W.esc(t.slide.sub)}</div>` : ''}
+    ${m ? `<div class="myst">${W.esc(m.text)}</div>` : ''}
+    <div class="dots">${Array.from({ length: t.total }, (_, i) => `<i class="${i <= t.step ? 'on' : ''}"></i>`).join('')}</div></div>`;
+}
+function buildTalk() {
+  $('stage').innerHTML = `<div class="paywrap">
+    <div class="ntitle">${S.day}일째 밤</div>
+    <div class="fire">🔥</div>
+    <div class="target"><small>오늘 밤 모닥불에 넣어야 할 장작</small><b id="target"></b><span>개</span></div>
+    <p class="paytip">지금부터 자유롭게 협상하세요.<br>넣을 장작은 각자 휴대폰에서 몰래 정합니다. 공개되는 건 합계뿐입니다.</p>
+    <div class="timer big" id="timer"></div>
+    <div class="pausenote" id="pausenote"></div>
+    <div class="progress" id="progress"></div></div>`;
+}
+function buildPayReveal() {
+  const R = S.pay.result, T = S.pay.target;
+  $('stage').innerHTML = `<div class="paywrap">
+    <div class="ntitle">${S.day}일째 밤</div>
+    <div class="vs"><div><small>목표</small><b>${T}</b></div><div class="gt">vs</div><div><small>모두가 넣은 장작</small><b id="count">0</b></div></div>
+    <div class="verdict" id="verdict"></div></div>`;
+  const steps = Math.max(1, R.paid), dur = Math.min(3200, 600 + steps * 140);
+  for (let i = 1; i <= R.paid; i++) later(() => { $('count').textContent = i; W.sound.tick(); }, (dur / steps) * i);
+  later(() => {
+    const v = $('verdict');
+    const left = S.embers;
+    if (R.success) { v.className = 'verdict ok'; v.innerHTML = `불이 붙어 모두 살았습니다<small>${S.day < S.days ? '무사히 밤을 넘기고 아침이 밝았습니다' : '다섯 번째 밤까지 모두 살아남았습니다'}</small>`; W.sound.good(); }
+    else if (left > 0) { v.className = 'verdict bad'; v.innerHTML = `장작이 모자라 불씨 하나가 꺼졌습니다<small>남은 불씨 ${left}개 · 추위가 한 걸음 더 다가왔습니다</small>`; W.sound.bad(); }
+    else { v.className = 'verdict bad'; v.innerHTML = `마지막 불씨가 꺼졌습니다<small>모두 추위에 얼어붙었습니다</small>`; W.sound.bad(); }
+    holdKey = S.phase + '|' + S.seq; render();
+  }, dur + 600);
+}
+function prizeOf(rank, total) {
+  const p = S.prizes;
+  if (rank === 1 && p.first) return p.first;
+  if (rank === 2 && p.second) return p.second;
+  if (rank === 3 && p.third) return p.third;
+  if (rank === total && total > 1 && p.last) return '벌칙: ' + p.last;
+  return '';
+}
+function buildEnd() {
+  const E = S.end, st = $('stage');
+  const win = E.outcome === 'win';
+  if (E.step === 0) {
+    st.innerHTML = win
+      ? `<div class="endwrap"><div class="endbig">🔥 다섯 밤을 모두 살아남았습니다</div><div class="endsub">이제 장작을 가장 많이 남긴 사람은…</div></div>`
+      : `<div class="endwrap"><div class="endbig" style="color:var(--bad)">🥶 모두 얼어붙었습니다</div><div class="endsub">${S.history.length}일째 밤, 마지막 불씨가 꺼졌습니다.<br>아무도 우승하지 못했습니다.${S.prizes.first || S.prizes.second || S.prizes.third ? '<br>상품은 모두 사라졌습니다.' : ''}${S.prizes.last ? `<br>그리고 벌칙(${W.esc(S.prizes.last)})은 모두가 받습니다.` : ''}</div></div>`;
+    if (win) W.sound.good(); else W.sound.boom();
+    return;
+  }
+  if (win && E.step === 1) {
+    const ws = E.ranking.filter(r => E.winners.includes(r.id));
+    st.innerHTML = `<div class="endwrap"><div class="winner"><small>우승</small>${ws.map(w => W.esc(w.name)).join(' · ')}</div>
+      <div class="endsub">남은 장작 ${ws[0].score}개</div>${S.prizes.first ? `<div class="prize">🎁 ${W.esc(S.prizes.first)}</div>` : ''}</div>`;
+    W.sound.good(); return;
+  }
+  if (!E.last) {
+    const total = E.ranking.length, lastRank = E.ranking[total - 1].rank;
+    st.innerHTML = `<div class="endwrap"><div class="rectitle">${win ? '최종 순위' : '남은 장작 순위 (참고)'}</div><div class="rank">${E.ranking.map((r, i) => {
+      const pz = win ? prizeOf(r.rank, total) : '';
+      const isLast = win && r.rank === lastRank && total > 1;
+      return `<div class="rk${r.rank === 1 && win ? ' first' : ''}${isLast ? ' last' : ''}" style="--pc:${r.color};animation-delay:${(total - 1 - i) * 0.25}s"><span class="rn">${r.rank}등</span><b><i></i>${W.esc(r.name)}</b><span class="pz">${W.esc(isLast && S.prizes.last ? '벌칙: ' + S.prizes.last : pz)}</span><strong>${r.score}개</strong></div>`;
+    }).join('')}</div></div>`;
+    return;
+  }
+  // 기록 공개: 밤마다 누가 얼마를 넣었나
+  const recs = E.records, names = E.ranking;
+  const head = recs.map(h => `<th class="${h.success ? '' : 'fail'}">${h.day}일째 밤</th>`).join('');
+  const rows = names.map(r => `<tr><td>${W.esc(r.name)}</td>${recs.map(h => { const v = h.pays[r.id] || 0; return `<td class="${v === 0 ? 'zero' : ''}${h.success ? '' : ' fail'}">${v}</td>`; }).join('')}<td>${recs.reduce((s, h) => s + (h.pays[r.id] || 0), 0)}</td><td>${r.score}</td></tr>`).join('');
+  const sum = `<tr class="sum"><td>합계 / 목표</td>${recs.map(h => `<td class="${h.success ? '' : 'fail'}">${h.paid} / ${h.target}</td>`).join('')}<td></td><td></td></tr>`;
+  st.innerHTML = `<div class="endwrap"><div class="rectitle">밤마다 누가 얼마를 넣었을까?</div>
+    <table class="rec"><thead><tr><th>이름</th>${head}<th>넣은 합계</th><th>남은 장작</th></tr></thead><tbody>${rows}${sum}</tbody></table></div>`;
+}
+
+// ───────── 자주 바뀌는 부분 ─────────
+function updateStage() {
+  if (S.phase === 'lobby') {
+    if ($('qr') && $('qr').dataset.u !== S.joinUrl) { $('qr').dataset.u = S.joinUrl; const q = qrcode(0, 'M'); q.addData(S.joinUrl); q.make(); $('qr').src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(q.createSvgTag({ cellSize: 8, margin: 2, scalable: true })); }
+    if ($('url')) $('url').textContent = S.joinUrl;
+    if ($('tunnel')) $('tunnel').textContent = '방 번호 ' + S.room + ' · 게임이 끝날 때까지 이 화면을 켜 두세요';
+    $('pcount').textContent = `${S.players.length}명 · ${S.config.MIN_PLAYERS}명부터 시작`;
+    $('autosw').checked = !!S.auto;
+    $('autonote').textContent = S.auto ? '모두 모이면 휴대폰에서 아무나 [시작]을 누르세요. 끝까지 알아서 넘어가요.' : '이 화면에서 버튼을 눌러 한 장면씩 넘겨요.';
+    $('plist').innerHTML = S.players.map(p => `<span class="chip${p.online ? '' : ' off'}" style="--pc:${p.color}"><i></i>${W.esc(p.name)}<button data-kick="${p.id}" title="빼기">×</button></span>`).join('') || '<span class="empty">아직 아무도 없어요</span>';
+    $('plist').querySelectorAll('[data-kick]').forEach(b => b.onclick = () => act({ type: 'kick', id: b.dataset.kick }));
+  }
+  if ($('progress')) { const d = S.players.filter(p => p.done).length; $('progress').textContent = S.phase === 'pay' ? `${d} / ${S.players.length}명 장작 넣음 · 마감 전엔 바꿀 수 있어요` : `${d} / ${S.players.length}명 답함`; }
+  if ($('target') && S.pay) $('target').textContent = S.pay.target;
+  if ($('pausenote') && S.pay) $('pausenote').textContent = S.pay.paused ? `${S.pay.pausedBy === '진행 화면' ? '진행 화면에서' : S.pay.pausedBy + '님이'} 시간을 멈췄어요 · 이야기가 끝나면 [이어서]를 눌러요` : '';
+  tickTimer();
+}
+function tickTimer() {
+  const el = $('timer'); if (!el || !S) return;
+  if (S.phase === 'pay' && S.pay && S.pay.sub === 'talk' && S.pay.paused) {
+    el.textContent = `⏸ ${W.mmss(W.talkLeft(S))}`; el.classList.remove('zero'); el.classList.add('paused'); return;
+  }
+  el.classList.remove('paused');
+  const ends = S.phase === 'q' ? S.q && S.q.endsAt : S.pay && S.pay.endsAt;
+  if (!ends) { el.textContent = ''; return; }
+  const s = W.left(ends);
+  el.textContent = s > 0 ? W.mmss(s) : S.auto ? '곧 공개' : '시간 끝 · 공개해 주세요';
+  el.classList.toggle('zero', s <= 0);
+}
+
+function renderCtrls() {
+  const c = $('ctrls');
+  const B = [];
+  let main = null;
+  const pl = S.players.length;
+  switch (S.phase) {
+    case 'lobby': main = { t: pl < S.config.MIN_PLAYERS ? `${S.config.MIN_PLAYERS}명부터 시작` : '게임 시작', off: pl < S.config.MIN_PLAYERS }; break;
+    case 'q':
+      if (S.q.sub === 'ask') { B.push(['+15초', { type: 'extend' }]); main = { t: '답 공개' }; }
+      else main = { t: S.qIndex + 1 < S.qCount ? '다음 문제' : S.day === 1 ? '다음' : '밤이 됩니다' };
+      break;
+    case 'twist': main = { t: S.twist.step + 1 < S.twist.total ? '다음' : '첫 번째 밤으로' }; break;
+    case 'pay':
+      if (S.pay.sub === 'talk') { B.push(S.pay.paused ? ['▶ 이어서', { type: 'resume' }] : ['⏸ 멈춤', { type: 'pause' }], ['목표 −1', { type: 'target', d: -1 }], ['목표 +1', { type: 'target', d: 1 }], ['+30초', { type: 'extend' }]); main = { t: '합계 공개' }; }
+      else main = { t: S.embers <= 0 || S.day >= S.days ? '결과 보기' : '다음 날 아침' };
+      break;
+    case 'end': {
+      const E = S.end, win = E.outcome === 'win';
+      if (!E.last) main = { t: win ? ['우승자 공개', '전체 순위', '기록 공개'][E.step] : ['순위 보기', '기록 공개'][E.step] };
+      B.push(['새 게임', { type: 'newGame' }]);
+      break;
+    }
+  }
+  $('kbd').textContent = S.phase === 'lobby' ? '' : S.auto ? '자동 진행 중 · 버튼을 누르면 바로 넘어가요' : '스페이스바 = 큰 버튼';
+  const sig = JSON.stringify([B, main, W.sound.on]);
+  if (c.dataset.sig === sig) return;
+  c.dataset.sig = sig;
+  c.innerHTML = `<button class="btn ghost sm" id="snd" title="효과음">${W.sound.on ? '🔊' : '🔇'}</button>` +
+    B.map((b, i) => `<button class="btn ghost sm" data-i="${i}">${b[0]}</button>`).join('') +
+    (main ? `<button class="btn main" id="main"${main.off ? ' disabled' : ''}>${main.t} ▶</button>` : '');
+  c.querySelectorAll('[data-i]').forEach(el => el.onclick = () => act(B[el.dataset.i][1]));
+  $('snd').onclick = () => { W.sound.on = !W.sound.on; c.dataset.sig = ''; renderCtrls(); };
+  if ($('main')) $('main').onclick = () => { W.sound.tone(660, 0.05, 'sine', 0.05); act({ type: 'next' }); };
+}
+</script>
+</body>
+</html>

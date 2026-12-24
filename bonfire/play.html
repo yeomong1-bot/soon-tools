@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff7e6">
+<title>모두의 상식 퀴즈</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { min-height: 100dvh; display: flex; flex-direction: column; }
+  .top { display: flex; align-items: center; gap: 10px; padding: 14px 16px; padding-top: max(14px, env(safe-area-inset-top)); }
+  .top .me { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; }
+  .top .me i { width: 12px; height: 12px; border-radius: 50%; background: var(--pc); }
+  .top .score { margin-left: auto; font-weight: 900; font-size: 17px; background: var(--chip); padding: 8px 14px; border-radius: 999px; }
+  .top .score b { color: var(--accent); font-size: 20px; }
+  .embers { font-size: 14px; display: flex; gap: 2px; }
+  main { flex: 1; padding: 6px 18px 28px; display: flex; flex-direction: column; }
+  .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
+  .logo { font-size: 30px; font-weight: 900; letter-spacing: -.5px; }
+  body.bait .logo span { color: var(--accent2); }
+  .join { padding: 26px 22px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+  .join input { border: 2px solid var(--line); border-radius: 14px; padding: 16px; font-size: 20px; text-align: center; background: transparent; color: var(--ink); }
+  .join .btn { font-size: 20px; padding: 16px; }
+  .note { color: var(--sub); font-size: 14px; line-height: 1.5; margin: 0; }
+  .big { font-size: 26px; font-weight: 900; line-height: 1.35; }
+  .eyes { font-size: 64px; animation: flick 1.6s infinite; }
+  .pill { font-size: 15px; }
+  .qtitle { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 10px; }
+  .timer { font-weight: 900; color: var(--sub); font-variant-numeric: tabular-nums; }
+  .timer.zero { color: var(--bad); }
+  .qtext { font-size: 24px; font-weight: 900; line-height: 1.35; margin: 4px 0 8px; }
+  .qrule { color: var(--sub); font-size: 14px; line-height: 1.5; margin: 0 0 16px; }
+  .choices { display: grid; gap: 10px; }
+  .choices.two { grid-template-columns: 1fr 1fr; }
+  .choices.many { grid-template-columns: repeat(3, 1fr); }
+  .ch { border: 3px solid var(--line); background: var(--card); color: var(--ink); border-radius: 18px; padding: 18px 10px; font-size: 20px; font-weight: 900; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 64px; }
+  .choices.two .ch { min-height: 120px; font-size: 24px; }
+  .ch i { width: 12px; height: 12px; border-radius: 50%; background: var(--pc); }
+  .ch.sel { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--card)); }
+  .ch:active { transform: scale(.98); }
+  .stepper { display: grid; grid-template-columns: 76px 1fr 76px; gap: 10px; align-items: center; margin: 6px 0 12px; }
+  .stepper button { height: 76px; border-radius: 20px; border: 0; background: var(--chip); color: var(--ink); font-size: 34px; font-weight: 900; cursor: pointer; }
+  .stepper .v { text-align: center; font-size: 64px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; }
+  .stepper .v small { display: block; font-size: 14px; color: var(--sub); font-weight: 800; margin-top: 4px; }
+  .quick { display: flex; gap: 8px; justify-content: center; margin-bottom: 12px; }
+  .send { width: 100%; font-size: 20px; padding: 18px; }
+  .txt { width: 100%; border: 3px solid var(--line); border-radius: 18px; padding: 18px 16px; font-size: 22px; font-weight: 800; text-align: center; background: var(--card); color: var(--ink); margin-bottom: 12px; }
+  .txt:focus { outline: none; border-color: var(--accent); }
+  .status { margin-top: 14px; text-align: center; font-weight: 800; color: var(--good); min-height: 1.4em; line-height: 1.5; }
+  .status small { display: block; color: var(--sub); font-weight: 700; }
+  .target { text-align: center; margin: 6px 0 14px; }
+  .target small { display: block; color: var(--sub); font-weight: 800; }
+  .target b { font-size: 60px; font-weight: 900; color: var(--accent); line-height: 1.1; }
+  .hist { margin-top: 18px; font-size: 14px; color: var(--sub); text-align: center; line-height: 1.6; }
+  .res { font-size: 60px; font-weight: 900; animation: pop .5s; }
+  .res.pos { color: var(--good); } .res.neg { color: var(--bad); } .res.zero { color: var(--sub); }
+  .ok { color: var(--good); } .bad { color: var(--bad); }
+</style>
+</head>
+<body class="bait">
+<div class="top" id="top" hidden></div>
+<main id="app"></main>
+
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="engine.js"></script>
+<script src="net.js"></script>
+<script src="common.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let S = null, stageKey = '', draft = null, timers = [], holdKey = '';
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+const act = body => PLAYER.act(body);
+
+function start() {
+  PLAYER.room = (new URLSearchParams(location.search).get('r') || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  if (!PLAYER.room || location.hash.length < 10) return renderRoom();
+  PLAYER.init();
+  W.connect('player', st => { if (!PLAYER.me.k) return; S = st; render(); });
+  if (PLAYER.me.k) renderWait(); else renderJoin();
+}
+start();
+setInterval(tickTimer, 250);
+
+// QR 없이 주소만 들어왔을 때 (방 열쇠가 QR 주소에만 있어서 번호만으로는 못 들어온다)
+function renderRoom() {
+  $('app').innerHTML = `<div class="center"><div class="card join">
+    <div class="logo">모두의 <span>상식</span> 퀴즈</div>
+    <p class="note">진행 화면에 뜬 QR을<br>휴대폰 카메라로 찍고 들어와 주세요.</p>
+    <p class="note">주소를 받았다면 주소 전체를 그대로 열어야 해요.</p>
+  </div></div>`;
+}
+// 예전에 들어온 적 있는 방: 진행 화면 소식을 기다린다
+function renderWait() {
+  $('app').innerHTML = `<div class="center"><div class="big">진행 화면에<br>연결하는 중…</div><p class="note" id="waitnote"></p></div>`;
+  setTimeout(() => { if (!S && $('waitnote')) $('waitnote').innerHTML = '진행 화면이 꺼져 있거나 방이 바뀌었을 수 있어요.<br>진행 화면의 QR을 다시 찍어 주세요.'; }, 10000);
+}
+function renderJoin(msg) {
+  $('top').hidden = true;
+  $('app').innerHTML = `<div class="center"><div class="card join">
+    <div class="logo">모두의 <span>상식</span> 퀴즈</div>
+    <input id="nm" maxlength="8" placeholder="이름 (8자까지)" autocomplete="off">
+    <button class="btn" id="go">들어가기</button>
+    <p class="note">${msg ? W.esc(msg) + '<br>' : ''}게임 중에 휴대폰이 꺼졌다면<br>같은 이름으로 다시 들어오면 이어서 할 수 있어요.</p>
+  </div></div>`;
+  const go = async () => {
+    const name = $('nm').value.trim(); if (!name) return W.toast('이름을 적어 주세요');
+    $('go').disabled = true;
+    const j = await PLAYER.join(name);
+    if ($('go')) $('go').disabled = false;
+    if (j.key && !S) renderWait();
+  };
+  $('go').onclick = go;
+  $('nm').onkeydown = e => { if (e.key === 'Enter') go(); };
+}
+
+function render() {
+  if (!S.me) { // 서버가 나를 모름(새 판, 빠짐 등)
+    PLAYER.forget(); S = null; stageKey = '';
+    renderJoin('새 판이 시작됐거나 명단에서 빠졌어요. 다시 들어와 주세요'); return;
+  }
+  const rev = W.revealed(S);
+  document.body.className = rev ? 'night' : 'bait';
+  document.querySelector('meta[name=theme-color]').content = rev ? '#0b0f1a' : '#fff7e6';
+  document.title = rev ? '마지막 장작' : '모두의 상식 퀴즈';
+  const me = S.me;
+  const key = S.phase + '|' + S.seq;
+  // 공개 중에는 화면(TV)에 결과가 뜰 때까지 내 점수·불씨를 공개 전 상태로 둔다
+  const holding = holdKey !== key && ((S.phase === 'pay' && S.pay.sub === 'reveal') || (S.phase === 'q' && S.q.sub === 'reveal'));
+  const shown = !holding ? me.score : S.phase === 'pay' ? me.score + (me.paid || 0) : (me.before ?? me.score);
+  const H = holding && S.phase === 'pay' && !S.pay.result.success ? { ...S, embers: S.embers + 1 } : S;
+  $('top').hidden = false;
+  $('top').innerHTML = `<span class="me" style="--pc:${me.color}"><i></i>${W.esc(me.name)}</span>
+    ${rev && S.phase !== 'twist' ? `<span class="embers">${W.embersHTML(H)}</span>` : ''}
+    <span class="score">${rev ? `🪵 <b>${shown}</b>개` : `<b>${shown}</b>점`}</span>`;
+  if (key !== stageKey) { stageKey = key; draft = null; timers.forEach(clearTimeout); timers = []; build(); }
+  update();
+}
+
+const watchTV = (msg = S.auto ? '결과를 여는 중…' : '화면을 보세요') => `<div class="eyes">👀</div><div class="big">${msg}</div>`;
+
+function build() {
+  const app = $('app'), me = S.me;
+  if (S.phase === 'lobby') {
+    app.innerHTML = `<div class="center"><div class="big">들어왔어요!</div><p class="note" id="lobbyinfo"></p>
+      <div id="startbox" style="width:100%;max-width:420px;margin-top:10px" hidden><button class="btn send" id="startbtn">모두 모였어요, 시작!</button><p class="note" style="margin-top:8px">한 사람만 누르면 돼요</p></div></div>`;
+    $('startbtn').onclick = () => act({ type: 'start' });
+    return;
+  }
+  if (S.phase === 'q' && S.q.sub === 'ask') return buildAsk();
+  if (S.phase === 'q') {
+    app.innerHTML = `<div class="center" id="rv">${watchTV()}</div>`;
+    later(() => {
+      const d = me.delta || 0, R = S.q.result;
+      $('rv').innerHTML = S.q.card.type === 'mystery'
+        ? `<div class="big">결과는 나중에<br>알려 준대요</div>`
+        : `<div class="res ${d > 0 ? 'pos' : d < 0 ? 'neg' : 'zero'}">${d > 0 ? '+' : ''}${d}</div><div class="big">${R.unit === '점' ? `지금 ${me.score}점` : `내 장작 ${me.score}개`}</div><p class="note">${W.esc(R.summary.join(' · '))}</p>`;
+      holdKey = stageKey; render();
+    }, 3000);
+    return;
+  }
+  if (S.phase === 'twist') {
+    const t = S.twist;
+    app.innerHTML = `<div class="center" id="rv"><div class="big">${W.esc(t.slide.big)}</div>${t.slide.sub ? `<p class="note" style="font-size:17px">${W.esc(t.slide.sub)}</p>` : ''}<p class="note">${t.step + 1} / ${t.total}</p></div>`;
+    if (t.mysteryResult) later(() => { $('rv').innerHTML = `<p class="note" style="font-size:16px">${W.esc(t.mysteryResult.text)}</p><div class="res ${me.mysteryGain ? 'pos' : 'zero'}">+${me.mysteryGain || 0}</div><div class="big">내 장작 ${me.score}개</div>`; }, 2500);
+    return;
+  }
+  if (S.phase === 'pay' && S.pay.sub === 'talk') return buildPay();
+  if (S.phase === 'pay') {
+    app.innerHTML = `<div class="center" id="rv">${watchTV('합계를 공개하는 중이에요')}</div>`;
+    later(() => {
+      const R = S.pay.result;
+      $('rv').innerHTML = `<div class="big ${R.success ? 'ok' : 'bad'}">${R.success ? '불이 붙어 모두 살았어요' : S.embers > 0 ? '불씨 하나가 꺼졌어요' : '마지막 불씨가 꺼졌어요'}</div>
+        <p class="note">목표 ${S.pay.target}개 · 모두가 넣은 장작 ${R.paid}개</p>
+        <div class="big" style="margin-top:14px">내가 넣은 장작 ${me.paid ?? 0}개</div><p class="note">남은 장작 ${me.score}개</p>`;
+      holdKey = stageKey; render();
+    }, 4500);
+    return;
+  }
+  if (S.phase === 'end') {
+    const E = S.end, mine = E.ranking && E.ranking.find(r => r.id === me.id);
+    const win = E.outcome === 'win';
+    const rank = E.ranking ? `<div class="hist" style="margin-top:12px;font-size:16px"><b>${win ? '최종 순위' : '남은 장작 순위 (참고)'}</b><br>${E.ranking.map(r => `${r.rank}등 ${W.esc(r.name)} · ${r.score}개${win && E.winners.includes(r.id) ? ' 🏆' : ''}`).join('<br>')}</div>` : '';
+    app.innerHTML = `<div class="center"><div class="eyes">${win ? '🔥' : '🥶'}</div><div class="big">${win ? '다섯 밤을 모두 살아남았어요' : '모두 얼어붙었어요'}</div>
+      ${mine ? `<div class="big" style="margin-top:10px">${win ? `${mine.rank}등` : '우승자 없음'}</div><p class="note">남은 장작 ${me.score}개</p>` : `<p class="note">남은 장작 ${me.score}개</p>`}
+      ${rank}${S.auto && E.last ? `<button class="btn send" id="again" style="margin-top:16px;max-width:420px">한 판 더 하기</button>` : ''}</div>`;
+    if ($('again')) $('again').onclick = () => act({ type: 'again' });
+  }
+}
+
+function buildAsk() {
+  const c = S.q.card, inp = c.input, me = S.me;
+  let body = '';
+  if (inp.kind === 'choice') {
+    const cls = inp.options.length === 2 ? 'two' : inp.options.length > 4 ? 'many' : '';
+    body = `<div class="choices ${cls}">${inp.options.map((o, i) => `<button class="ch" data-v="${i}">${W.esc(o)}</button>`).join('')}</div>`;
+  } else if (inp.kind === 'player') {
+    body = `<div class="choices">${S.players.filter(p => p.id !== me.id).map(p => `<button class="ch" data-v="${p.id}" style="--pc:${p.color}"><i></i>${W.esc(p.name)}</button>`).join('')}</div>`;
+  } else if (inp.kind === 'text') {
+    body = `<input class="txt" id="txt" maxlength="20" placeholder="여기에 답을 적어요" autocomplete="off" value="${W.esc(me.answer ?? '')}"><button class="btn send" id="send">이 답으로 내기</button>`;
+  } else {
+    const max = inp.maxScore ? me.max : inp.max;
+    draft = me.answer ?? 0;
+    body = stepperHTML(max, inp.maxScore ? '개' : '', inp.maxScore) + `<button class="btn send" id="send">이 숫자로 내기</button>`;
+  }
+  $('app').innerHTML = `<div class="qtitle"><span class="pill">${W.esc(c.title)}</span><span class="timer" id="timer"></span></div>
+    <div class="qtext">${W.esc(c.text)}</div><p class="qrule">${W.esc(c.rule)}</p>${body}<div class="status" id="status"></div>`;
+  $('app').querySelectorAll('.ch').forEach(b => b.onclick = async () => {
+    const v = inp.kind === 'choice' ? Number(b.dataset.v) : b.dataset.v;
+    if (navigator.vibrate) navigator.vibrate(15);
+    await act({ type: 'answer', value: v });
+  });
+  if (inp.kind === 'text') {
+    const go = () => { const v = $('txt').value.trim(); if (!v) return W.toast('답을 적어 주세요'); $('txt').blur(); act({ type: 'answer', value: v }); };
+    $('send').onclick = go; $('txt').onkeydown = e => { if (e.key === 'Enter') go(); };
+  } else if ($('send')) { bindStepper(inp.maxScore ? me.max : inp.max); $('send').onclick = () => act({ type: 'answer', value: draft }); }
+}
+
+function buildPay() {
+  const me = S.me;
+  draft = me.pay ?? 0;
+  const hist = me.myPays.length ? '내가 넣은 기록 · ' + me.myPays.map((v, i) => `${i + 1}일째 ${v}개`).join(' · ') : '';
+  $('app').innerHTML = `<div class="qtitle"><span class="pill">${S.day}일째 밤</span><span class="timer" id="timer"></span></div>
+    <div class="target"><small>오늘 밤 모닥불에 넣어야 할 장작</small><b id="tg">${S.pay.target}</b>개</div>
+    <p class="qrule" style="text-align:center">내가 몇 개를 넣는지는 아무도 모릅니다.<br>공개되는 건 모두의 합계뿐이에요.</p>
+    ${stepperHTML(me.score, '개 넣기', true)}
+    <button class="btn send" id="send">모닥불에 넣기</button>
+    <div class="status" id="status"></div>
+    ${S.auto ? `<div class="quick" style="margin-top:10px"><button class="btn ghost sm" id="pz"></button><button class="btn ghost sm" id="ext"></button></div>` : ''}
+    <div class="hist">${hist}</div>`;
+  bindStepper(me.score);
+  $('send').onclick = () => { if (navigator.vibrate) navigator.vibrate(20); act({ type: 'pay', value: draft }); };
+  if ($('ext')) $('ext').onclick = () => act({ type: 'extend' });
+  if ($('pz')) $('pz').onclick = () => act({ type: S.pay.paused ? 'resume' : 'pause' });
+}
+
+// showMax: 내 장작이 한도일 때만 '최대'를 보여 준다 (신고·맞히기 문제는 숨김)
+function stepperHTML(max, unitText, showMax) {
+  return `<div class="stepper"><button id="minus">−</button><div class="v"><span id="dv">${draft}</span><small>${unitText}${showMax ? ` (최대 ${max})` : ''}</small></div><button id="plus">+</button></div>
+    ${showMax ? `<div class="quick"><button class="btn ghost sm" data-q="0">0</button>${max > 0 ? `<button class="btn ghost sm" data-q="${max}">최대 ${max}</button>` : ''}</div>` : ''}`;
+}
+function bindStepper(max) {
+  const set = v => { draft = Math.max(0, max != null ? Math.min(max, v) : v); $('dv').textContent = draft; };
+  $('minus').onclick = () => set(draft - 1);
+  $('plus').onclick = () => set(draft + 1);
+  $('app').querySelectorAll('[data-q]').forEach(b => b.onclick = () => set(Number(b.dataset.q)));
+}
+
+function update() {
+  const me = S.me;
+  if ($('lobbyinfo')) $('lobbyinfo').innerHTML = `지금 ${S.players.length}명 모였어요 · ${S.players.map(p => W.esc(p.name)).join(', ')}<br>시작하면 이 화면에 문제가 나와요.`;
+  if ($('startbox')) {
+    $('startbox').hidden = !S.auto;
+    const few = S.players.length < S.config.MIN_PLAYERS;
+    $('startbtn').disabled = few; $('startbtn').textContent = few ? `${S.config.MIN_PLAYERS}명부터 시작할 수 있어요` : '모두 모였어요, 시작!';
+  }
+  if (S.phase === 'q' && S.q.sub === 'ask') {
+    const inp = S.q.card.input;
+    $('app').querySelectorAll('.ch').forEach(b => b.classList.toggle('sel', me.answer !== undefined && String(me.answer) === b.dataset.v));
+    $('status').innerHTML = me.answer !== undefined ? `냈어요 ✓${inp.kind === 'number' || inp.kind === 'text' ? ` (${W.esc(me.answer)})` : ''}<small>공개 전까지는 바꿀 수 있어요</small>` : '';
+  }
+  if (S.phase === 'pay' && S.pay.sub === 'talk') {
+    $('tg').textContent = S.pay.target;
+    $('status').innerHTML = me.pay !== undefined ? `${me.pay}개 넣기로 했어요 ✓<small>공개 전까지는 바꿀 수 있어요${S.auto ? ' · 모두 넣으면 20초 뒤 공개' : ''}</small>` : '<small>안 넣으면 0개로 처리돼요</small>';
+    if ($('pz')) $('pz').textContent = S.pay.paused ? '▶ 이어서' : '⏸ 잠깐 멈춤';
+    if (S.pay.paused) $('status').innerHTML += `<small style="color:var(--accent2)">${S.pay.pausedBy === '진행 화면' ? '진행 화면에서' : W.esc(S.pay.pausedBy) + '님이'} 시간을 멈췄어요</small>`;
+    if ($('ext')) { const n = S.pay.extLeft; $('ext').disabled = n <= 0; $('ext').textContent = n > 0 ? `협상 30초 더 (${n}번 남음)` : '오늘 밤 연장 끝'; }
+  }
+  tickTimer();
+}
+function tickTimer() {
+  const el = $('timer'); if (!el || !S) return;
+  if (S.phase === 'pay' && S.pay && S.pay.sub === 'talk' && S.pay.paused) { el.textContent = `⏸ ${W.mmss(W.talkLeft(S))}`; el.classList.remove('zero'); return; }
+  const ends = S.phase === 'q' ? S.q && S.q.endsAt : S.pay && S.pay.endsAt;
+  if (!ends) return;
+  const s = W.left(ends);
+  el.textContent = s > 0 ? W.mmss(s) : '곧 공개';
+  el.classList.toggle('zero', s <= 0);
+}
+</script>
+</body>
+</html>
